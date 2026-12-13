@@ -498,6 +498,17 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 .next-modus { font-size: clamp(18px, 3vw, 36px); color: #ffc107; text-transform: uppercase; }
 @keyframes slideIn { 0% { transform: translateY(-100px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
 
+
+@keyframes playerStepPop {
+    0% { transform: scale(0.75); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+.step-animate {
+    animation: playerStepPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+
+
 /* =========================================================
    SPEZIELLE HANDY-ANPASSUNG (Alle Bildschirme unter 768px)
    ========================================================= */
@@ -739,16 +750,20 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
  <div id="winnerNameDisplay" class="winner-name">-</div>
  </div>
 </div>
-<div id="nextMatchOverlay" class="next-match-overlay">
- <div class="next-box">
- <h2 class="next-title"> NÄCHSTES DUELL </h2> 📋 📋
- <div class="next-vs-box">
- <span id="nextHeimDisplay" style="color: #00ea92;">-</span>
- <span class="vs-badge">VS</span>
- <span id="nextGastDisplay" style="color: #ff3333;">-</span>
- </div>
- <div id="nextModusDisplay" class="next-modus">-</div>
- </div>
+
+
+
+<div id="nextMatchOverlay" class="next-match-overlay" style="padding: 20px; box-sizing: border-box;">
+    <div class="next-box" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+        <div id="nextModusDisplay" style="font-size: clamp(22px, 4vw, 45px); color: #ffc107; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px;">-</div>
+        <div id="nextStepLabel" style="font-size: clamp(18px, 3vw, 34px); color: #aaa; font-weight: bold; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 20px;">NÄCHSTES DUELL</div>
+        
+        <!-- 1. ZUERST DER NAME RIESIG IN DER MITTE -->
+        <div id="nextFullNameDisplay" style="font-size: clamp(46px, 9vw, 130px); font-weight: 900; color: #ffffff; text-transform: uppercase; line-height: 1.1; word-break: break-word; max-width: 95vw; margin-bottom: 30px;">-</div>
+        
+        <!-- 2. GANZ UNTEN DAS SCORE-FELD -->
+        <div id="nextScoreSlotDisplay" style="font-size: clamp(24px, 4.5vw, 60px); font-weight: 900; padding: 12px 35px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 3px solid currentColor;">SCORE 1</div>
+    </div>
 </div>
 
 
@@ -921,6 +936,20 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
                     style="width: 100%; cursor: pointer; accent-color: #00ea92;"
                     oninput="document.getElementById('pauseDurationDisplay').innerText = this.value + ' Sekunden'">
             </div>
+
+<!-- POPUP-DAUER PRO SPIELER -->
+<div style="background: #111; padding: 12px; border-radius: 8px; border: 1px solid #333; margin-bottom: 18px;">
+    <label style="font-weight: bold; color: #00d2ff; font-size: 14px; display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span>⏱️ Spieler-Popup Dauer:</span>
+        <span id="popupDurationDisplay" style="color: #00ea92; font-weight: 900;">3 Sekunden</span>
+    </label>
+    <input type="range" id="popupDurationSlider" min="1" max="8" value="3" step="1"
+           style="width: 100%; cursor: pointer; accent-color: #00d2ff;"
+           oninput="localStorage.setItem('mkk_popup_duration', this.value); document.getElementById('popupDurationDisplay').innerText = this.value + ' Sekunden'">
+</div>
+
+
+
 
  <!-- SOUND-ZUORDNUNG & EINZELLAUTSTÄRKE -->
 <label style="font-weight: bold; color: #00ea92; font-size: 14px; display: block; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 6px;">
@@ -2800,43 +2829,96 @@ function beendeMatch(gewinnerKuerzel) {
     document.getElementById('winnerNameDisplay').innerHTML = `<span style="color: #00ea92; font-weight: bold;">${winnerName}</span> holt den Punkt für das ${teamText}!`;
     winnerOverlay.style.display = 'flex';
   }
-  
-  // Nach 5 Sekunden zum nächsten Match weiterschalten
-  setTimeout(() => {
-    if (winnerOverlay) winnerOverlay.style.display = 'none'; 
-    currentMatchIndex++; 
-    
-    // 🎯 Live-Aktualisierung der Tabellen erzwingen!
-    if (typeof updateRangliste === 'function') updateRangliste();
-    if (typeof renderSpielbericht === 'function') renderSpielbericht();
-    
-    if (currentMatchIndex < ligaSpiele.length) {
-      let nextSpiel = ligaSpiele[currentMatchIndex];
-      let hText = (activePlayerNames[nextSpiel.reihenfolge[0]] || nextSpiel.reihenfolge[0]) + (nextSpiel.reihenfolge.length > 2 ? ' + ' + (activePlayerNames[nextSpiel.reihenfolge[2]] || nextSpiel.reihenfolge[2]) : '');
-      let gText = (activePlayerNames[nextSpiel.reihenfolge[1]] || nextSpiel.reihenfolge[1]) + (nextSpiel.reihenfolge.length > 3 ? ' + ' + (activePlayerNames[nextSpiel.reihenfolge[3]] || nextSpiel.reihenfolge[3]) : '');
-      
-      if (document.getElementById('nextHeimDisplay')) document.getElementById('nextHeimDisplay').innerText = hText; 
-      if (document.getElementById('nextGastDisplay')) document.getElementById('nextGastDisplay').innerText = gText; 
-      if (document.getElementById('nextModusDisplay')) document.getElementById('nextModusDisplay').innerText = `Spiel ${nextSpiel.id}: ${nextSpiel.modus}`;
-      
-     
 
 
 
- const nextOverlay = document.getElementById('nextMatchOverlay');
-      if (nextOverlay) {
-        nextOverlay.style.display = 'flex';
-        setTimeout(() => { 
-          if (nextOverlay) nextOverlay.style.display = 'none'; 
-          ladeAktuellesMatch(); 
-        }, 4000);
-      } else {
-        ladeAktuellesMatch();
-      }
-    } else { 
-      ladeAktuellesMatch(); 
-    }
-  }, 5000);
+
+     // Nach 5 Sekunden zum nächsten Match weiterschalten (mit Einzel-Popups pro Spieler)
+    setTimeout(() => {
+        if (winnerOverlay) winnerOverlay.style.display = 'none';
+        currentMatchIndex++;
+
+        // Live-Aktualisierung der Tabellen erzwingen!
+        if (typeof updateRangliste === 'function') updateRangliste();
+        if (typeof renderSpielbericht === 'function') renderSpielbericht();
+
+        if (currentMatchIndex < ligaSpiele.length) {
+            let nextSpiel = ligaSpiele[currentMatchIndex];
+            const nextOverlay = document.getElementById('nextMatchOverlay');
+            const modusEl = document.getElementById('nextModusDisplay');
+            const stepEl = document.getElementById('nextStepLabel');
+            const slotEl = document.getElementById('nextScoreSlotDisplay');
+            const nameEl = document.getElementById('nextFullNameDisplay');
+            const nextBox = nextOverlay ? nextOverlay.querySelector('.next-box') : null;
+
+            if (nextOverlay && nextSpiel.reihenfolge && nextSpiel.reihenfolge.length > 0) {
+                if (modusEl) modusEl.innerText = `Spiel ${nextSpiel.id}: ${nextSpiel.modus}`;
+                nextOverlay.style.display = 'flex';
+
+                let schrittIndex = 0;
+                const anzahlSpieler = nextSpiel.reihenfolge.length; // 2 bei Einzel, 4 bei Doppel
+
+                          function zeigeNaechstenSpielerPopup() {
+                    if (schrittIndex >= anzahlSpieler) {
+                        nextOverlay.style.display = 'none';
+                        ladeAktuellesMatch();
+                        return;
+                    }
+
+                    const kuerzel = nextSpiel.reihenfolge[schrittIndex];
+                    const istHeimSpieler = kuerzel.startsWith('H');
+                    const istCricket = (nextSpiel.type === 'cricket');
+                    const spielerName = (typeof getAktuellenSpielerName === 'function')
+                        ? getAktuellenSpielerName(kuerzel, nextSpiel.id)
+                        : (activePlayerNames[kuerzel] || kuerzel);
+
+                    if (stepEl) {
+                        stepEl.innerText = `NÄCHSTES DUELL • WERFER ${schrittIndex + 1} VON ${anzahlSpieler}`;
+                    }
+                    if (nameEl) {
+                        nameEl.innerText = spielerName;
+                    }
+                    if (slotEl) {
+                        if (istCricket) {
+                            const cricketScoreNr = (schrittIndex % 2) + 1;
+                            if (schrittIndex >= 2) {
+                                const partnerKuerzel = nextSpiel.reihenfolge[schrittIndex - 2];
+                                const partnerName = (typeof getAktuellenSpielerName === 'function')
+                                    ? getAktuellenSpielerName(partnerKuerzel, nextSpiel.id)
+                                    : (activePlayerNames[partnerKuerzel] || partnerKuerzel);
+                                slotEl.innerText = `SCORE ${cricketScoreNr} + MITSPIELER (${partnerName})`;
+                            } else {
+                                slotEl.innerText = `SCORE ${cricketScoreNr}`;
+                            }
+                        } else {
+                            slotEl.innerText = `SCORE ${schrittIndex + 1}`;
+                        }
+
+                        slotEl.style.color = istHeimSpieler ? '#00d2ff' : '#ff0055';
+                        slotEl.style.textShadow = istHeimSpieler
+                            ? '0 0 25px rgba(0, 210, 255, 0.7)'
+                            : '0 0 25px rgba(255, 0, 85, 0.7)';
+                    }
+
+                    if (nextBox) {
+                        nextBox.classList.remove('step-animate');
+                        void nextBox.offsetWidth;
+                        nextBox.classList.add('step-animate');
+                    }
+
+                    const popupSekunden = parseInt(localStorage.getItem('mkk_popup_duration') || document.getElementById('popupDurationSlider')?.value || '3', 10);
+                    schrittIndex++;
+                    setTimeout(zeigeNaechstenSpielerPopup, popupSekunden * 1000);
+                }
+
+                zeigeNaechstenSpielerPopup();
+            } else {
+                ladeAktuellesMatch();
+            }
+        } else {
+            ladeAktuellesMatch();
+        }
+    }, 5000);
 }
 
 
