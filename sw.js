@@ -1,10 +1,14 @@
-const CACHE_NAME = 'granboard-liga-v4';
+const CACHE_NAME = 'granboard-liga-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.jpg',
   './icon-512.jpg',
+  './Bull-laut.wav',
+  './Bull-lauter.wav',
+  './Bull.wav',
+  './Doppel-lauter.wav',
   './Einfach-pip.wav',
   './Gewonnen.wav',
   './Trippel-pip.wav',
@@ -12,7 +16,9 @@ const ASSETS_TO_CACHE = [
   './Trippel18-lauter.wav',
   './Trippel19-lauter.wav',
   './Trippel20-lauter.wav',
-  './Vorbei.wav'
+  './Vorbei.wav',
+  './spielerwechsel.wav',
+  './überworfen.wav'
 ];
 
 self.addEventListener('install', (event) => {
