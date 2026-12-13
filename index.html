@@ -744,12 +744,23 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 
 
 <body>
-<div id="winnerOverlay" class="winner-overlay">
- <div class="winner-box">
- <h1 class="winner-title"> SIEG! </h1> 🏆 🏆
- <div id="winnerNameDisplay" class="winner-name">-</div>
- </div>
+<div id="winnerOverlay" class="winner-overlay" style="padding: 20px; box-sizing: border-box;">
+    <div class="winner-box" style="width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+        <!-- 1. REIHE: POKAL + GEWINNERTEAM + POKAL -->
+        <div id="winnerTeamDisplay" style="font-size: clamp(26px, 5vw, 60px); color: #ffc107; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 18px;">
+            🏆 HEIMTEAM 🏆
+        </div>
+        <!-- 2. REIHE: GEWINNERNAME KOMPLETT GROSS -->
+        <div id="winnerNameDisplay" style="font-size: clamp(46px, 9.5vw, 135px); color: #00ea92; font-weight: 900; text-transform: uppercase; line-height: 1.1; text-shadow: 0 0 35px rgba(0, 234, 146, 0.6); word-break: break-word; max-width: 95vw; margin-bottom: 24px;">
+            -
+        </div>
+        <!-- 3. REIHE: EXAKTE SPIELDAUER -->
+        <div id="winnerDurationDisplay" style="font-size: clamp(20px, 3.5vw, 42px); color: #ffffff; font-weight: bold; background: rgba(255,255,255,0.08); padding: 10px 28px; border-radius: 14px; border: 2px solid #00d2ff;">
+            ⏱️ Spielzeit: 00:00 Min.
+        </div>
+    </div>
 </div>
+
 
 
 
@@ -1061,6 +1072,11 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 <div class="top-row">
     <button id="connectBtn" style="background:#007bff; color:white;">Board nativ verbinden</button>
     <div id="status" style="font-size:12px; color:#ffc107; font-weight:bold;">Status: Getrennt</div>
+
+    <div id="liveClockDisplay" style="font-size:13px; color:#00d2ff; font-weight:bold; background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 8px; border: 1px solid #333; letter-spacing: 0.5px;">--.--.---- • --:--:--</div>
+
+
+
     <button type="button" onclick="oeffneLiveSoundMixer()" 
             style="background: linear-gradient(180deg, #2ecc71, #218838); color: white; border-top: 1px solid #a3ffcb; padding: 8px 12px; font-size: 12px;">
         🔊 Mixer
@@ -2828,13 +2844,37 @@ function beendeMatch(gewinnerKuerzel) {
   
   log(`🏆 Match ${spiel.id} beendet! Gewinner: ${winnerName}`);
   
-  // Visuelles Sieg-Overlay anzeigen
-  const winnerOverlay = document.getElementById('winnerOverlay');
-  let teamText = istHeimSieg ? "HEIMTEAM" : "GASTTEAM";
-  if (winnerOverlay) {
-    document.getElementById('winnerNameDisplay').innerHTML = `<span style="color: #00ea92; font-weight: bold;">${winnerName}</span> holt den Punkt für das ${teamText}!`;
-    winnerOverlay.style.display = 'flex';
-  }
+    // Zeitdifferenz zwischen erstem Wurf und Gewinnwurf berechnen
+    let spielDauerText = "00:00 Min.";
+    if (window.matchFirstThrowTime) {
+        const diffSekunden = Math.max(1, Math.floor((Date.now() - window.matchFirstThrowTime) / 1000));
+        const minuten = Math.floor(diffSekunden / 60);
+        const sekunden = diffSekunden % 60;
+        const minStr = String(minuten).padStart(2, '0');
+        const sekStr = String(sekunden).padStart(2, '0');
+        spielDauerText = `${minStr}:${sekStr} Min.`;
+    }
+    window.matchFirstThrowTime = null; // Für das nächste Spiel zurücksetzen
+
+    // Echten Teamnamen holen (falls eingegeben, sonst HEIMTEAM / GASTTEAM)
+    const heimTeamName = document.getElementById('input_HeimName')?.value.trim() || "HEIMTEAM";
+    const gastTeamName = document.getElementById('input_GastName')?.value.trim() || "GASTTEAM";
+    const siegerTeamName = istHeimSieg ? heimTeamName : gastTeamName;
+
+    // Visuelles 3-Reihen-Sieg-Overlay anzeigen
+    const winnerOverlay = document.getElementById('winnerOverlay');
+    if (winnerOverlay) {
+        const teamEl = document.getElementById('winnerTeamDisplay');
+        const nameEl = document.getElementById('winnerNameDisplay');
+        const timeEl = document.getElementById('winnerDurationDisplay');
+
+        if (teamEl) teamEl.innerText = `🏆 ${siegerTeamName} 🏆`;
+        if (nameEl) nameEl.innerText = winnerName;
+        if (timeEl) timeEl.innerText = `⏱️ Spielzeit: ${spielDauerText}`;
+
+        winnerOverlay.style.display = 'flex';
+    }
+
 
 
 
@@ -3321,6 +3361,13 @@ function playCustomSound(key, defaultFile) {
 
 function spieleLogikAusfuehren(hardwareKey) {
   let hit = EXACT_BOARD_MATRIX[hardwareKey];
+
+    // Startzeitpunkt beim allerersten gezählten Wurf dieses Matches festhalten
+    if (!window.matchFirstThrowTime) {
+        window.matchFirstThrowTime = Date.now();
+    }
+
+
   if (!hit) { hit = { v: 0, m: 1, t: "Fehlwurf" }; } //
   triggerGranboardHitLed(hit);
 
@@ -4091,6 +4138,10 @@ localStorage.removeItem('mkk_kapitaenGast');
 
 // Überschreibt die fehlerhafte Funktion mit den neuen Mannschaftsnamen
 function ladeAktuellesMatch() {
+
+window.matchFirstThrowTime = null;
+
+
   if (currentMatchIndex >= ligaSpiele.length) { 
     const amt = document.getElementById('activeMatchTitle'); 
     if (amt) amt.innerText = "BEENDET! "; 
@@ -4908,10 +4959,26 @@ document.addEventListener('visibilitychange', () => {
 });
 
 
+// Live-Datum und laufende Uhrzeit in der Kopfleiste aktualisieren
+setInterval(() => {
+    const clockEl = document.getElementById('liveClockDisplay');
+    if (clockEl) {
+        const jetzt = new Date();
+        const datum = jetzt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const uhrzeit = jetzt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        clockEl.innerText = `📅 ${datum} • 🕒 ${uhrzeit}`;
+    }
+}, 1000);
+
 
 
   // ... hier endet dein bisheriger Code ...
 </script>
+
+
+
+
+
 
 <script>
   if ('serviceWorker' in navigator) {
