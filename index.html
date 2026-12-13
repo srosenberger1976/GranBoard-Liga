@@ -878,14 +878,18 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
         <label style="font-weight: bold; color: #ffc107; font-size: 14px; display: block; margin-bottom: 8px; text-transform: uppercase;">
             🎯 501 Spielmodus festlegen:
         </label>
-        <select id="variantSelect" style="width: 100%;">
-            <option value="OI/OO">Open In / Open Out (Standard)</option>
-            <option value="DI/DO">Double In / Double Out</option>
-            <option value="OI/DO">Open In / Double Out</option>
-            <option value="OI/MO">Open In / Master Out</option>
-            <option value="MO/DO">Master In / Double Out</option>
-            <option value="MO/MO">Master In / Master Out</option>
-        </select>
+
+
+
+    <select id="variantSelect" style="width: 100%;">
+        <option value="OI/OO">Open In / Open Out (Standard)</option>
+        <option value="DI/DO">Double In / Double Out</option>
+        <option value="OI/DO">Open In / Double Out</option>
+        <option value="OI/MO" selected>Open In / Master Out</option>
+        <option value="MO/DO">Master In / Double Out</option>
+        <option value="MO/MO">Master In / Master Out</option>
+    </select>
+
     </div>
 
     <!-- 3. BULL-WERTUNG -->
@@ -1448,7 +1452,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
  let currentMatchIndex = 0, heimGesamtPunkte = 0, gastGesamtPunkte = 0, activePlayerIdx = 0, dartCount = 0;
  let activePlayerNames = {}, spielerPunkte = {}, livePlayerScores = {};
- let writeCharacteristic = null, lastProcessedString = "", selectedVariant = "OI/OO";
+ let writeCharacteristic = null, lastProcessedString = "", selectedVariant = "OI/MO";
 if (!window.currentTurnDarts) window.currentTurnDarts = [];
 
  let legStartScore = 501; 
@@ -1651,7 +1655,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
 
 window.selectedBullMode = localStorage.getItem('mkk_selectedBullMode') || "50/50";
-selectedVariant = localStorage.getItem('mkk_selectedVariant') || "OI/OO";
+selectedVariant = localStorage.getItem('mkk_selectedVariant') || "OI/MO";
 if (document.getElementById('bullSelect')) document.getElementById('bullSelect').value = window.selectedBullMode;
 if (document.getElementById('variantSelect')) document.getElementById('variantSelect').value = selectedVariant;
 
@@ -1840,7 +1844,7 @@ function startLigaSpiel() {
   const sliderVal = document.getElementById('pauseSlider') ? parseInt(document.getElementById('pauseSlider').value) : 5;
   pullDartsDuration = sliderVal * 1000;
   
-  selectedVariant = document.getElementById('variantSelect') ? document.getElementById('variantSelect').value : "OI/OO";
+  selectedVariant = document.getElementById('variantSelect') ? document.getElementById('variantSelect').value : "OI/MO";
   window.selectedBullMode = document.getElementById('bullSelect') ? document.getElementById('bullSelect').value : "50/50";
   
   if (!window.spielerPositionen) window.spielerPositionen = {};
@@ -2136,7 +2140,7 @@ function beendeTeamWarmwerfenZurAufstellung() {
     window.spielerStats = {};
     // Nach dem Warmwerfen wieder die eingestellten Setup-Regeln übernehmen
     window.selectedBullMode = document.getElementById('bullSelect')?.value || "50/50";
-    selectedVariant = document.getElementById('variantSelect')?.value || "OI/OO";
+    selectedVariant = document.getElementById('variantSelect')?.value || "OI/MO";
 
 
     livePlayerScores = {};
@@ -2167,7 +2171,7 @@ function speichereSpielstand() {
     localStorage.setItem('mkk_teamNameGast', window.teamNameGast || "Gastteam");
 
 localStorage.setItem('mkk_selectedBullMode', window.selectedBullMode || "50/50");
-localStorage.setItem('mkk_selectedVariant', selectedVariant || "OI/OO");
+localStorage.setItem('mkk_selectedVariant', selectedVariant || "OI/MO");
 
 
 
