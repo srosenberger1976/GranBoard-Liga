@@ -2783,7 +2783,10 @@ function beendeMatch(gewinnerKuerzel) {
 
 
   let istHeimSieg = gewinnerKuerzel.startsWith("H"); 
-  let winnerName = activePlayerNames[gewinnerKuerzel] || gewinnerKuerzel;
+    let winnerName = (typeof getAktuellenSpielerName === 'function')
+        ? getAktuellenSpielerName(gewinnerKuerzel, spiel.id)
+        : (activePlayerNames[gewinnerKuerzel] || gewinnerKuerzel);
+
 
   // 🎯 HIER NEU EINFÜGEN: Merkt sich den Ausmacher direkt im Spielplan-Objekt für den Bericht
   spiel.ausmacher = winnerName;
@@ -2811,7 +2814,10 @@ function beendeMatch(gewinnerKuerzel) {
   if (spiel.reihenfolge.length === 4) {
     let partnerKuerzel = spiel.reihenfolge.find(k => k !== gewinnerKuerzel && k.startsWith(gewinnerKuerzel.charAt(0))); 
     if (partnerKuerzel) {
-      let partnerName = activePlayerNames[partnerKuerzel] || partnerKuerzel;
+            let partnerName = (typeof getAktuellenSpielerName === 'function')
+                ? getAktuellenSpielerName(partnerKuerzel, spiel.id)
+                : (activePlayerNames[partnerKuerzel] || partnerKuerzel);
+
       if (!window.spielerStats[partnerName]) {
         window.spielerStats[partnerName] = { h180: 0, h150: 0, hf100: 0, assists: 0, siege: 0 };
       }
@@ -3398,8 +3404,11 @@ function spieleLogikAusfuehren(hardwareKey) {
      playCustomSound('mkk_sound_single', 'single.wav');
  }
 
- let spiel = ligaSpiele[currentMatchIndex], aktK = spiel.reihenfolge[activePlayerIdx], aktName = activePlayerNames[aktK];
-spiel.reihenfolge[activePlayerIdx], aktName = activePlayerNames[aktK];
+    let spiel = ligaSpiele[currentMatchIndex];
+    let aktK = spiel.reihenfolge[activePlayerIdx];
+    let aktName = (typeof getAktuellenSpielerName === 'function')
+        ? getAktuellenSpielerName(aktK, spiel.id)
+        : (activePlayerNames[aktK] || aktK);
 
  
  
