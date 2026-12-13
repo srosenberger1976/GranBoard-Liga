@@ -918,65 +918,17 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
                     oninput="document.getElementById('pauseDurationDisplay').innerText = this.value + ' Sekunden'">
             </div>
 
-            <!-- SOUND-ZUORDNUNG -->
-            <label style="font-weight: bold; color: #00ea92; font-size: 14px; display: block; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 6px;">
-                🔊 Sound-Zuordnung (.wav Dateien):
-            </label>
-            <div style="max-height: 280px; overflow-y: auto; padding-right: 5px; display: flex; flex-direction: column; gap: 8px;">
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ccc;">Single (1-20):</label>
-                    <input type="text" id="sound_Single_Input" value="single.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #00d2ff;">Double (1-20):</label>
-                    <input type="text" id="sound_Double_Input" value="double.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ff4d88;">Fehlwurf:</label>
-                    <input type="text" id="sound_Miss_Input" value="miss.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ffc107;">Triple (1-16):</label>
-                    <input type="text" id="sound_Triple_Input" value="triple.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ffc107; font-weight: bold;">↳ Triple 17:</label>
-                    <input type="text" id="sound_T17_Input" value="t17.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ffc107; font-weight: bold;">↳ Triple 18:</label>
-                    <input type="text" id="sound_T18_Input" value="t18.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ffc107; font-weight: bold;">↳ Triple 19:</label>
-                    <input type="text" id="sound_T19_Input" value="t19.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ffc107; font-weight: bold;">↳ Triple 20:</label>
-                    <input type="text" id="sound_T20_Input" value="t20.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ff4d88;">Single Bull:</label>
-                    <input type="text" id="sound_SingleBull_Input" value="bull.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ff4d88; font-weight: bold;">Double Bullseye:</label>
-                    <input type="text" id="sound_DoubleBull_Input" value="bullseye.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ff5c6c; font-weight: bold;">Überworfen:</label>
-                    <input type="text" id="sound_Bust_Input" value="bust.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #00ea92; font-weight: bold;">Spieler-Wechsel:</label>
-                    <input type="text" id="sound_Change_Input" value="playerchange.wav" style="width: 100%;">
-                </div>
-                <div style="display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 13px;">
-                    <label style="color: #ffc107; font-weight: bold;">Spiel gewonnen:</label>
-                    <input type="text" id="sound_Win_Input" value="gamewin.wav" style="width: 100%;">
-                </div>
-            </div>
-        </div>
+ <!-- SOUND-ZUORDNUNG & EINZELLAUTSTÄRKE -->
+<label style="font-weight: bold; color: #00ea92; font-size: 14px; display: block; margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 6px;">
+    🔊 Sound-Zuordnung & Einzellautstärke:
+</label>
+<div id="mkk_sound_regler_liste" style="max-height: 360px; overflow-y: auto; padding-right: 5px; display: flex; flex-direction: column; gap: 10px;">
+    <!-- Wird automatisch per JavaScript befüllt -->
+</div>
+
+
+
+
     </details>
 
     <!-- ZURÜCK-BUTTON -->
@@ -1071,10 +1023,29 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
  <!-- INHALT TAB 1: SPIELMODUS & ZÄHLER -->
  <div class="tab-content active" id="tabContentGame">
  <div class="game-layout">
- <div class="top-row">
- <button id="connectBtn" style="background:#007bff; color:white;">Board nativ verbinden </button> 🔵
- <div id="status" style="font-size:12px; color:#ffc107; font-weight:bold;">Status: Getrennt</div>
- </div>
+
+
+<div class="top-row">
+    <button id="connectBtn" style="background:#007bff; color:white;">Board nativ verbinden</button>
+    <div id="status" style="font-size:12px; color:#ffc107; font-weight:bold;">Status: Getrennt</div>
+    <button type="button" onclick="oeffneLiveSoundMixer()" 
+            style="background: linear-gradient(180deg, #2ecc71, #218838); color: white; border-top: 1px solid #a3ffcb; padding: 8px 12px; font-size: 12px;">
+        🔊 Mixer
+    </button>
+</div>
+
+<!-- SCHWEBENDES SOUND-MIXER FENSTER -->
+<div id="liveSoundMixerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
+    <div style="background: linear-gradient(145deg, #222, #141414); border: 2px solid #00ea92; border-radius: 16px; width: 100%; max-width: 500px; max-height: 85vh; display: flex; flex-direction: column; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.9);">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 12px;">
+            <h3 style="margin: 0; color: #00ea92; font-size: 16px; text-transform: uppercase;">🔊 Live-Sound-Mixer</h3>
+            <button type="button" onclick="schliesseLiveSoundMixer()" style="background: #ff4b5c; color: white; padding: 6px 12px; font-size: 12px; box-shadow: none;">✕ Fertig</button>
+        </div>
+        <div id="mkk_live_mixer_liste" style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;">
+        </div>
+    </div>
+</div>
+
  
  <!-- TEAM-GESAMTPUNKTE IM DOPPEL MIT SPIELMODUS IN DER MITTE -->
  <div id="teamTotalContainer" class="team-total-container" style="display: none;">
@@ -1911,33 +1882,19 @@ function startLigaSpiel() {
   speichereSpielstand();
 
 
-        // =================================================================
-        // MKK SOUND-RETTUNG (NUR NOCH EINMAL DRINNEN & HAARGENAU FÜR GITHUB!)
-        // =================================================================
-        if (document.getElementById('sound_Single_Input')) {
-            // Echte Treffer & Fehlwürfe
-            document.getElementById('sound_Single_Input').value = localStorage.getItem('mkk_sound_single') || 'Einfach-pip.wav';
-            document.getElementById('sound_Double_Input').value = localStorage.getItem('mkk_sound_double') || 'Doppel-lauter.wav';
-            document.getElementById('sound_Miss_Input').value = localStorage.getItem('mkk_sound_miss') || 'Vorbei.wav';
-            document.getElementById('sound_Triple_Input').value = localStorage.getItem('mkk_sound_triple') || 'Trippel-pip.wav';
-            
-            // Die Trippel-Specials
-            document.getElementById('sound_T17_Input').value = localStorage.getItem('mkk_sound_t17') || 'Trippel17-lauter.wav';
-            document.getElementById('sound_T18_Input').value = localStorage.getItem('mkk_sound_t18') || 'Trippel18-lauter.wav';
-            document.getElementById('sound_T19_Input').value = localStorage.getItem('mkk_sound_t19') || 'Trippel19-lauter.wav';
-            document.getElementById('sound_T20_Input').value = localStorage.getItem('mkk_sound_t20') || 'Trippel20-lauter.wav';
-            
-            // Bullseye-Felder
-            document.getElementById('sound_SingleBull_Input').value = localStorage.getItem('mkk_sound_sbull') || 'Bull-laut.wav';
-            document.getElementById('sound_DoubleBull_Input').value = localStorage.getItem('mkk_sound_dbull') || 'Bull-lauter.wav';
-            
-            // Spiel-Zustände (ueberworfen ohne Umlaute für GitHub)
-            document.getElementById('sound_Bust_Input').value = localStorage.getItem('mkk_sound_bust') || 'ueberworfen.wav';
-            document.getElementById('sound_Change_Input').value = localStorage.getItem('mkk_sound_change') || 'spielerwechsel.wav';
-            document.getElementById('sound_Win_Input').value = localStorage.getItem('mkk_sound_win') || 'Gewonnen.wav';
-            
-            console.log("MKK-Sound-Erkennung: Einzigartiger Online-Pfade-Block erfolgreich geladen!");
-        }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
   // ... hier stehen die letzten originalen Befehle deiner Funktion startLigaSpiel() ...
@@ -3173,45 +3130,100 @@ function undoLastDart() {
   log("↩ Wurf erfolgreich über historyStack zurückgesetzt!");
 }
 
-function playCustomSound(key, defaultFile) {
-    // 1. Schaut zuerst im Speicher nach (falls du im Menü mal was änderst)
-    let file = localStorage.getItem(key);
-    
-    // 2. Wenn dort nichts steht (z.B. auf dem Handy), greift der feste Code-Fallback
-    if (!file) {
-        const fallbacks = {
-            'mkk_sound_single': 'Einfach-pip.wav',
-            'mkk_sound_double': 'Doppel-lauter.wav',
-            'mkk_sound_miss': 'Vorbei.wav',
-            'mkk_sound_triple': 'Trippel-pip.wav',
-            'mkk_sound_t17': 'Trippel17-lauter.wav',
-            'mkk_sound_t18': 'Trippel18-lauter.wav',
-            'mkk_sound_t19': 'Trippel19-lauter.wav',
-            'mkk_sound_t20': 'Trippel20-lauter.wav',
-            'mkk_sound_sbull': 'Bull-laut.wav',
-            'mkk_sound_dbull': 'Bull-lauter.wav',
-            'mkk_sound_bust': 'überworfen.wav',
-            'mkk_sound_change': 'spielerwechsel.wav',
-            'mkk_sound_win': 'Gewonnen.wav'
-        };
-        file = fallbacks[key] || defaultFile;
-    }
 
-    if (file && file !== "") {
+const MKK_SOUND_CONFIG = [
+    { key: 'mkk_sound_single', label: 'Single (1-20)',    file: 'Einfach-pip.wav',      color: '#ccc' },
+    { key: 'mkk_sound_double', label: 'Double (1-20)',    file: 'Doppel-lauter.wav',    color: '#00d2ff' },
+    { key: 'mkk_sound_miss',   label: 'Fehlwurf',         file: 'Vorbei.wav',           color: '#ff4d88' },
+    { key: 'mkk_sound_triple', label: 'Triple (1-16)',    file: 'Trippel-pip.wav',      color: '#ffc107' },
+    { key: 'mkk_sound_t17',    label: 'Triple 17',        file: 'Trippel17-lauter.wav', color: '#ffc107' },
+    { key: 'mkk_sound_t18',    label: 'Triple 18',        file: 'Trippel18-lauter.wav', color: '#ffc107' },
+    { key: 'mkk_sound_t19',    label: 'Triple 19',        file: 'Trippel19-lauter.wav', color: '#ffc107' },
+    { key: 'mkk_sound_t20',    label: 'Triple 20',        file: 'Trippel20-lauter.wav', color: '#ffc107' },
+    { key: 'mkk_sound_sbull',  label: 'Single Bull',      file: 'Bull-laut.wav',        color: '#ff4d88' },
+    { key: 'mkk_sound_dbull',  label: 'Double Bullseye',  file: 'Bull-lauter.wav',      color: '#ff4d88' },
+    { key: 'mkk_sound_bust',   label: 'Überworfen',       file: 'ueberworfen.wav',      color: '#ff5c6c' },
+    { key: 'mkk_sound_change', label: 'Spieler-Wechsel',  file: 'spielerwechsel.wav',   color: '#00ea92' },
+    { key: 'mkk_sound_win',    label: 'Spiel gewonnen',   file: 'Gewonnen.wav',         color: '#ffc107' }
+];
+
+function befuelleSoundContainer(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = "";
+
+    MKK_SOUND_CONFIG.forEach(item => {
+        const gespeicherteDatei = localStorage.getItem(item.key) || item.file;
+        const gespeicherteVol = localStorage.getItem(item.key + '_vol') !== null 
+            ? parseInt(localStorage.getItem(item.key + '_vol'), 10) 
+            : 100;
+
+        const karte = document.createElement('div');
+        karte.style.cssText = "background: #181818; border: 1px solid #333; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px;";
+
+        karte.innerHTML = `
+            <div style="display: grid; grid-template-columns: 120px 1fr 44px; gap: 8px; align-items: center;">
+                <label style="color: ${item.color}; font-size: 13px; font-weight: bold;">${item.label}:</label>
+                <input type="text" value="${gespeicherteDatei}" 
+                       style="width: 100%; padding: 6px 8px !important; font-size: 13px !important;"
+                       onchange="localStorage.setItem('${item.key}', this.value.trim())">
+                <button type="button" onclick="playCustomSound('${item.key}', '${item.file}')" 
+                        title="Sound testen"
+                        style="padding: 6px 0; background: #007bff; color: #fff; border-radius: 6px; font-size: 13px; box-shadow: none;">
+                    ▶
+                </button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 11px; color: #888; width: 65px;">Lautstärke:</span>
+                <input type="range" min="0" max="100" step="5" value="${gespeicherteVol}"
+                       style="flex: 1; cursor: pointer; accent-color: #00ea92;"
+                       oninput="speichereEinzelLautstaerke('${item.key}', this.value)">
+                <span class="vol_lbl_${item.key}" style="font-size: 12px; color: #00ea92; font-weight: bold; width: 38px; text-align: right;">${gespeicherteVol}%</span>
+            </div>
+        `;
+        container.appendChild(karte);
+    });
+}
+
+function speichereEinzelLautstaerke(key, prozent) {
+    localStorage.setItem(key + '_vol', prozent);
+    document.querySelectorAll('.vol_lbl_' + key).forEach(el => el.innerText = prozent + "%");
+}
+
+function oeffneLiveSoundMixer() {
+    befuelleSoundContainer('mkk_live_mixer_liste');
+    const modal = document.getElementById('liveSoundMixerModal');
+    if (modal) modal.style.display = 'flex';
+}
+
+function schliesseLiveSoundMixer() {
+    const modal = document.getElementById('liveSoundMixerModal');
+    if (modal) modal.style.display = 'none';
+    befuelleSoundContainer('mkk_sound_regler_liste');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    befuelleSoundContainer('mkk_sound_regler_liste');
+});
+
+function playCustomSound(key, defaultFile) {
+    const configItem = MKK_SOUND_CONFIG.find(c => c.key === key);
+    const fallbackFile = configItem ? configItem.file : defaultFile;
+    const file = localStorage.getItem(key) || fallbackFile;
+
+    const savedVol = localStorage.getItem(key + '_vol');
+    const volumeLevel = savedVol !== null ? (parseInt(savedVol, 10) / 100) : 1.0;
+
+    if (file && file !== "" && volumeLevel > 0) {
         try {
             let audio = new Audio(file);
-            audio.volume = 1.0;
-            audio.play().catch(e => console.log("Audio-Datei nicht im Ordner gefunden: " + file));
+            audio.volume = volumeLevel;
+            audio.play().catch(e => console.log("Audio-Datei nicht gefunden: " + file));
         } catch(err) {
             console.error("Fehler beim Abspielen des Sounds:", err);
         }
     }
 }
-
-
-
-
-
 
 
 
@@ -3869,7 +3881,12 @@ function loescheSpielstand() {
   if (confirm("Achtung: Möchtest du das aktuelle Spiel wirklich beenden und ALLE Daten inklusive Wurf-Historie unwiderruflich löschen?")) {
     
     // 1. Alle Speicherdaten inklusive Historie radikal leeren
-    localStorage.clear();
+            Object.keys(localStorage).forEach(key => {
+            if (!key.startsWith('mkk_sound_')) {
+                localStorage.removeItem(key);
+            }
+        });
+
     
     // 2. Interne Variablen leeren
     window.activePlayerNames = {};
@@ -4742,7 +4759,12 @@ function wiederherstelleDropdownsNachF5() {
 }
 
 function alleNamenLeeren() {
-  window.localStorage.clear();
+     Object.keys(localStorage).forEach(key => {
+        if (!key.startsWith('mkk_sound_')) {
+            localStorage.removeItem(key);
+        }
+    });
+
   window.location.reload();
 }
 
