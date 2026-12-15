@@ -1,14 +1,12 @@
-const CACHE_NAME = 'granboard-liga-v8';
+const CACHE_NAME = 'granboard-liga-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.jpg',
-  './icon-512.jpg',
-  './Bull-laut.wav',
-  './Bull-lauter.wav',
-  './Bull.wav',
+  './icon-192.png',
+  './icon-512.png',
   './Doppel-lauter.wav',
+
   './Einfach-pip.wav',
   './Gewonnen.wav',
   './Trippel-pip.wav',
