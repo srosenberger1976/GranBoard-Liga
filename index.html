@@ -825,10 +825,10 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 }
 
 .bomb-icon {
-    font-size: clamp(110px, 22vw, 220px);
+    font-size: clamp(130px, 26vw, 260px);
     line-height: 1;
-    animation: bombTickShake 2.0s ease-in-out forwards;
-    filter: drop-shadow(0 0 25px rgba(255, 80, 0, 0.9));
+    animation: bombTickShake 3.5s ease-in-out forwards;
+    filter: drop-shadow(0 0 30px rgba(255, 80, 0, 0.95));
 }
 
 .bomb-shockwave {
@@ -839,7 +839,7 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
     background: radial-gradient(circle, #ffffff 0%, #ffc107 35%, #ff4500 70%, transparent 100%);
     opacity: 0;
     pointer-events: none;
-    animation: shockwaveBlast 0.9s 1.9s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+    animation: shockwaveBlast 1.0s 3.4s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
 }
 
 .bomb-flash {
@@ -849,8 +849,10 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
     opacity: 0;
     pointer-events: none;
     z-index: 10006;
-    animation: screenFlash 0.6s 1.9s ease-out forwards;
+    animation: screenFlash 0.7s 3.4s ease-out forwards;
 }
+
+
 
 
 @keyframes bombTickShake {
@@ -3458,9 +3460,15 @@ const MKK_SOUND_CONFIG = [
     { key: 'mkk_sound_sbull',  label: 'Single Bull',      file: 'Bull-laut.wav',        color: '#ff4d88' },
     { key: 'mkk_sound_dbull',  label: 'Double Bullseye',  file: 'Bull-lauter.wav',      color: '#ff4d88' },
     { key: 'mkk_sound_bust',   label: 'Überworfen',       file: 'ueberworfen.wav',      color: '#ff5c6c' },
-    { key: 'mkk_sound_change', label: 'Spieler-Wechsel',  file: 'spielerwechsel.wav',   color: '#00ea92' },
-    { key: 'mkk_sound_win',    label: 'Spiel gewonnen',   file: 'Gewonnen.wav',         color: '#ffc107' }
+ {key: 'mkk_sound_change', label: 'Spieler-Wechsel', file: 'spielerwechsel.wav', color: '#00ea92' },
+{key: 'mkk_sound_win', label: 'Spiel gewonnen', file: 'Gewonnen.wav', color: '#ffc107' },
+{key: 'mkk_sound_bombe180', label: '180er Bombe (MP3)', file: 'bombe180.mp3', color: '#ff4500' }
 ];
+
+
+
+
+
 
 function befuelleSoundContainer(containerId) {
     const container = document.getElementById(containerId);
@@ -5223,7 +5231,7 @@ function zeigeLustigesHighScorePopup(punkte) {
 
     ptsEl.innerText = punkte;
 
-    // SPEZIALFALL EXAKT 180: ERST BOMBE + EXPLOSION, DANN TEXT!
+    // SPEZIALFALL EXAKT 180: ERST 3,5 SEK. BOMBE + MP3, DANN EXPLOSION & TEXT!
     if (punkte === 180 && bombContainer) {
         const spruch = FUNNY_HIGH_SCORE_SPRUECHE[funnySpruchIndex % FUNNY_HIGH_SCORE_SPRUECHE.length];
         funnySpruchIndex++;
@@ -5231,7 +5239,12 @@ function zeigeLustigesHighScorePopup(punkte) {
         txtEl.innerText = "💥 BOOM! 180! " + spruch;
         txtEl.style.color = "#ffc107";
 
-        // Text-Box kurz verstecken, während die Bombe tickt
+        // Spielt deine hinterlegte MP3-Datei über deinen bestehenden Sound-Player ab
+        if (typeof playCustomSound === 'function') {
+            playCustomSound('mkk_sound_bombe180', 'bombe180.mp3');
+        }
+
+        // Text-Box verstecken, solange die Bombe tickt
         box.style.display = "none";
 
         // Bombe sauber neu starten
@@ -5242,7 +5255,7 @@ function zeigeLustigesHighScorePopup(punkte) {
         overlay.classList.remove("rumble-active");
         overlay.style.display = "flex";
 
-        // Nach 2,0 Sek. (genau im Moment der Explosion): Bildschirm beben lassen & 180 einblenden
+        // Nach 3,5 Sek. (genau im Moment der Explosion): Bildschirm beben lassen & 180 einblenden
         setTimeout(() => {
             bombClone.style.display = "none";
             overlay.classList.add("rumble-active");
@@ -5251,17 +5264,17 @@ function zeigeLustigesHighScorePopup(punkte) {
             box.className = "";
             void box.offsetWidth;
             box.classList.add("anim-style-0");
-        }, 2000);
+        }, 3500);
 
-        // Nach insgesamt 6,5 Sek. wieder ausblenden
+        // Nach insgesamt 8,0 Sek. wieder ausblenden (3,5s Bombe + 4,5s Text)
         setTimeout(() => {
             overlay.style.display = "none";
             overlay.classList.remove("rumble-active");
-        }, 6500);
-
+        }, 8000);
 
         return;
     }
+
 
     // NORMALFALL (101 BIS 179 INKLUSIVE 150)
     if (bombContainer) bombContainer.style.display = "none";
