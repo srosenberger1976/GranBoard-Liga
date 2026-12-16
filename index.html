@@ -813,6 +813,87 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 /* === ENDE NEU === */
 
 
+/* === NEU: 180er BOMBEN-EXPLOSION === */
+#bomb180Container {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.bomb-icon {
+    font-size: clamp(110px, 22vw, 220px);
+    line-height: 1;
+    animation: bombTickShake 2.0s ease-in-out forwards;
+    filter: drop-shadow(0 0 25px rgba(255, 80, 0, 0.9));
+}
+
+.bomb-shockwave {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #ffc107 35%, #ff4500 70%, transparent 100%);
+    opacity: 0;
+    pointer-events: none;
+    animation: shockwaveBlast 0.9s 1.9s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+}
+
+.bomb-flash {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10006;
+    animation: screenFlash 0.6s 1.9s ease-out forwards;
+}
+
+
+@keyframes bombTickShake {
+    0% { transform: scale(0.1) rotate(-25deg); opacity: 0; }
+    25% { transform: scale(1.1) rotate(5deg); opacity: 1; }
+    40% { transform: scale(1.0) rotate(-6deg); }
+    55% { transform: scale(1.15) rotate(8deg); }
+    70% { transform: scale(1.25) rotate(-10deg); filter: brightness(1.8) drop-shadow(0 0 40px #ff0000); }
+    85% { transform: scale(1.45) rotate(6deg); filter: brightness(2.5) drop-shadow(0 0 60px #ffff00); }
+    100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes shockwaveBlast {
+    0% { transform: scale(0.5); opacity: 1; }
+    60% { opacity: 0.95; }
+    100% { transform: scale(28); opacity: 0; }
+}
+
+@keyframes screenFlash {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+}
+
+@keyframes screenRumble {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-18px, 14px) rotate(-1deg); }
+    30% { transform: translate(18px, -14px) rotate(1deg); }
+    45% { transform: translate(-14px, -10px); }
+    60% { transform: translate(14px, 10px); }
+    75% { transform: translate(-8px, 6px); }
+}
+
+.rumble-active {
+    animation: screenRumble 0.55s ease-in-out;
+}
+/* === ENDE NEU === */
+
+
+
+
+
+
+
 </style>
 </head>
 
@@ -1144,6 +1225,17 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 
 <!-- === NEU: POPUP FÜR 150 & 151-180 PUNKTE === -->
 <div id="funnyScoreOverlay" class="funny-score-overlay">
+
+
+    <!-- === NEU: BOMBEN-ANIMATION NUR FÜR 180 === -->
+    <div id="bomb180Container">
+        <div class="bomb-flash"></div>
+        <div class="bomb-shockwave"></div>
+        <div class="bomb-icon">💣</div>
+    </div>
+    <!-- === ENDE NEU === -->
+
+
     <div id="funnyScoreBox">
         <div id="funnyScorePoints" class="funny-score-points">150</div>
         <div id="funnyScoreText" class="funny-score-text">Du Dartschlampe - weiter so!</div>
@@ -5125,22 +5217,65 @@ function zeigeLustigesHighScorePopup(punkte) {
     const box = document.getElementById('funnyScoreBox');
     const ptsEl = document.getElementById('funnyScorePoints');
     const txtEl = document.getElementById('funnyScoreText');
+    const bombContainer = document.getElementById('bomb180Container');
 
     if (!overlay || !box || !ptsEl || !txtEl) return;
 
     ptsEl.innerText = punkte;
 
+    // SPEZIALFALL EXAKT 180: ERST BOMBE + EXPLOSION, DANN TEXT!
+    if (punkte === 180 && bombContainer) {
+        const spruch = FUNNY_HIGH_SCORE_SPRUECHE[funnySpruchIndex % FUNNY_HIGH_SCORE_SPRUECHE.length];
+        funnySpruchIndex++;
+
+        txtEl.innerText = "💥 BOOM! 180! " + spruch;
+        txtEl.style.color = "#ffc107";
+
+        // Text-Box kurz verstecken, während die Bombe tickt
+        box.style.display = "none";
+
+        // Bombe sauber neu starten
+        const bombClone = bombContainer.cloneNode(true);
+        bombContainer.parentNode.replaceChild(bombClone, bombContainer);
+        bombClone.style.display = "flex";
+
+        overlay.classList.remove("rumble-active");
+        overlay.style.display = "flex";
+
+        // Nach 2,0 Sek. (genau im Moment der Explosion): Bildschirm beben lassen & 180 einblenden
+        setTimeout(() => {
+            bombClone.style.display = "none";
+            overlay.classList.add("rumble-active");
+
+            box.style.display = "block";
+            box.className = "";
+            void box.offsetWidth;
+            box.classList.add("anim-style-0");
+        }, 2000);
+
+        // Nach insgesamt 6,5 Sek. wieder ausblenden
+        setTimeout(() => {
+            overlay.style.display = "none";
+            overlay.classList.remove("rumble-active");
+        }, 6500);
+
+
+        return;
+    }
+
+    // NORMALFALL (101 BIS 179 INKLUSIVE 150)
+    if (bombContainer) bombContainer.style.display = "none";
+    box.style.display = "block";
+
     if (punkte === 150) {
         txtEl.innerText = "Du Dartschlampe - weiter so!";
         txtEl.style.color = "#ff4d88";
-    } else if (punkte >= 101 && punkte <= 180) {
+    } else if (punkte >= 101 && punkte <= 179) {
         const spruch = FUNNY_HIGH_SCORE_SPRUECHE[funnySpruchIndex % FUNNY_HIGH_SCORE_SPRUECHE.length];
-
-
         funnySpruchIndex++;
 
-        txtEl.innerText = (punkte === 180) ? "180! " + spruch : spruch;
-        txtEl.style.color = (punkte === 180) ? "#ffc107" : "#00ea92";
+        txtEl.innerText = spruch;
+        txtEl.style.color = "#00ea92";
     } else {
         return;
     }
@@ -5154,7 +5289,7 @@ function zeigeLustigesHighScorePopup(punkte) {
 
     setTimeout(() => {
         overlay.style.display = "none";
-    }, 5200);
+    }, 5500);
 }
 // === ENDE NEU ===
 
