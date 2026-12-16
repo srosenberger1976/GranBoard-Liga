@@ -743,6 +743,74 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
     opacity: 0.7;
 }
 
+/* === NEU: Lustige High-Score Popups (150 und 151-180) === */
+.funny-score-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 10005;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.funny-score-points {
+    font-size: clamp(70px, 15vw, 160px);
+    font-weight: 900;
+    color: #ffc107;
+    text-shadow: 0 0 30px rgba(255, 193, 7, 0.8), 0 6px 0 #8a6300;
+    line-height: 1;
+    margin-bottom: 15px;
+}
+
+.funny-score-text {
+    font-size: clamp(28px, 6vw, 72px);
+    font-weight: 900;
+    color: #00ea92;
+    text-transform: uppercase;
+    text-shadow: 0 0 25px rgba(0, 234, 146, 0.7);
+    max-width: 90vw;
+    line-height: 1.2;
+}
+
+@keyframes animBounceIn {
+    0% { transform: scale(0.1) rotate(-10deg); opacity: 0; }
+    60% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+    80% { transform: scale(0.95) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes animSpinZoom {
+    0% { transform: scale(0) rotate(-360deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes animShakePop {
+    0% { transform: scale(0.5); opacity: 0; }
+    40% { transform: scale(1.1) translateX(-15px); opacity: 1; }
+    60% { transform: scale(1.1) translateX(15px); }
+    80% { transform: scale(1.05) translateX(-8px); }
+    100% { transform: scale(1) translateX(0); opacity: 1; }
+}
+
+@keyframes animFlipUp {
+    0% { transform: perspective(600px) rotateX(90deg) scale(0.6); opacity: 0; }
+    100% { transform: perspective(600px) rotateX(0deg) scale(1); opacity: 1; }
+}
+
+.anim-style-0 { animation: animBounceIn 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+.anim-style-1 { animation: animSpinZoom 0.65s ease-out forwards; }
+.anim-style-2 { animation: animShakePop 0.7s ease-in-out forwards; }
+.anim-style-3 { animation: animFlipUp 0.6s ease-out forwards; }
+/* === ENDE NEU === */
 
 
 </style>
@@ -1072,6 +1140,18 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
      transition: transform 0.12s cubic-bezier(0.175, 0.885, 0.32, 1.275);
    ">60</div>
  </div>
+
+
+<!-- === NEU: POPUP FÜR 150 & 151-180 PUNKTE === -->
+<div id="funnyScoreOverlay" class="funny-score-overlay">
+    <div id="funnyScoreBox">
+        <div id="funnyScorePoints" class="funny-score-points">150</div>
+        <div id="funnyScoreText" class="funny-score-text">Du Dartschlampe - weiter so!</div>
+    </div>
+</div>
+<!-- === ENDE NEU === -->
+
+
 
 
   <!-- INHALT TAB 1: SPIELMODUS & ZÄHLER -->
@@ -3681,13 +3761,34 @@ if (Object.values(meinBoard).every(hits => hits >= 3)) {
         window.spielerStats[aktName].h180++; log(` 180er von 🔥 ${aktName}!`); 
       } else if (rundenSumme === 150) { 
         window.spielerStats[aktName].h150++; log(` Exakt 150 🎯 Punkte Aufnahme von ${aktName}!`); 
-           // 🎯 NEU: Drückt die neuen Werte sofort live in deine Tabelle auf dem Bildschirm!
-      if (typeof updateRangliste === 'function') updateRangliste();
+         
 
- }
-    }
- 
-    if (window.currentTurnDarts && window.currentTurnDarts.length > 0) {
+
+
+
+
+
+
+
+
+// NEU: Drückt die neuen Werte sofort live in deine Tabelle auf dem Bildschirm!
+if (typeof updateRangliste === 'function') updateRangliste();
+}
+
+// === NEU: Lustiges Popup bei allen Aufnahmen über 100 (101 bis 180) starten ===
+if (rundenSumme >= 101 && rundenSumme <= 180) {
+    setTimeout(() => {
+        zeigeLustigesHighScorePopup(rundenSumme);
+    }, 800);
+}
+// === ENDE NEU ===
+}
+
+if (window.currentTurnDarts && window.currentTurnDarts.length > 0) {
+
+
+
+
       let rundenDartsKopie = [...window.currentTurnDarts];
       let rundenSumme = rundenDartsKopie.reduce((a, b) => a + b, 0);
       const rundenOverlay = document.getElementById('dartScoreOverlay');
@@ -4981,6 +5082,58 @@ setInterval(() => {
     }
 }, 1000);
 
+// === NEU: Lustige Sprüche & Animations-Steuerung (150 & 151-180) ===
+let funnySpruchIndex = 0;
+let funnyAnimIndex = 0;
+
+const FUNNY_HIGH_SCORE_SPRUECHE = [
+    "Alter Schwede! War das Zielwasser im Glas?",
+    "Bäm! Das Board fängt gleich an zu brennen!",
+    "Unverschämt gut! Hast du heimlich geübt?",
+    "Maschine! Die Gegner schwitzen schon!",
+    "Was für ein Brett! Einfach nur respektlos!",
+    "Boom! Der Pfeilmagnet war wieder an!",
+    "Weltklasse! Da wackelt sogar die Wand!",
+    "Eiskalt abgeliefert – wie ein junger Dartgott!"
+];
+
+function zeigeLustigesHighScorePopup(punkte) {
+    const overlay = document.getElementById('funnyScoreOverlay');
+    const box = document.getElementById('funnyScoreBox');
+    const ptsEl = document.getElementById('funnyScorePoints');
+    const txtEl = document.getElementById('funnyScoreText');
+
+    if (!overlay || !box || !ptsEl || !txtEl) return;
+
+    ptsEl.innerText = punkte;
+
+    if (punkte === 150) {
+        txtEl.innerText = "Du Dartschlampe - weiter so!";
+        txtEl.style.color = "#ff4d88";
+    } else if (punkte >= 101 && punkte <= 180) {
+        const spruch = FUNNY_HIGH_SCORE_SPRUECHE[funnySpruchIndex % FUNNY_HIGH_SCORE_SPRUECHE.length];
+
+
+        funnySpruchIndex++;
+
+        txtEl.innerText = (punkte === 180) ? "180! " + spruch : spruch;
+        txtEl.style.color = (punkte === 180) ? "#ffc107" : "#00ea92";
+    } else {
+        return;
+    }
+
+    box.className = "";
+    void box.offsetWidth;
+    box.classList.add("anim-style-" + (funnyAnimIndex % 4));
+    funnyAnimIndex++;
+
+    overlay.style.display = "flex";
+
+    setTimeout(() => {
+        overlay.style.display = "none";
+    }, 5200);
+}
+// === ENDE NEU ===
 
 
   // ... hier endet dein bisheriger Code ...
