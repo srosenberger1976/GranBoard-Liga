@@ -1,4 +1,4 @@
-const CACHE_NAME = 'granboard-liga-v13';
+const CACHE_NAME = 'granboard-liga-v14';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
