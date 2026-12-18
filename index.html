@@ -1367,10 +1367,36 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
         <!-- Neues separates Feld für die Kapitäne -->
         <div id="kapitaeneAnzeigeContainer"></div>
 
-        <div style="flex-grow:1; overflow-y:auto;" id="spielplanContainer">
+            <div style="flex-grow:1; overflow-y:auto;" id="spielplanContainer">
+            </div>
 
-</div>
-   </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #333;">
+                <div style="background: #141414; border: 1px solid #00d2ff; border-radius: 8px; padding: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 12px; color: #00d2ff; font-weight: bold;">Unterschrift Kapitän HEIM</span>
+                        <button type="button" onclick="loescheUnterschrift('Heim')"
+                            style="background: #ff4b5c; color: #fff; border: none; padding: 3px 8px; font-size: 11px; border-radius: 4px; box-shadow: none;">
+                            Löschen
+                        </button>
+                    </div>
+                    <canvas id="sigCanvasHeim" width="320" height="110"
+                        style="width: 100%; height: 110px; background: #ffffff; border-radius: 6px; touch-action: none; display: block;"></canvas>
+                </div>
+
+                <div style="background: #141414; border: 1px solid #ff0055; border-radius: 8px; padding: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 12px; color: #ff0055; font-weight: bold;">Unterschrift Kapitän GAST</span>
+                        <button type="button" onclick="loescheUnterschrift('Gast')"
+                            style="background: #ff4b5c; color: #fff; border: none; padding: 3px 8px; font-size: 11px; border-radius: 4px; box-shadow: none;">
+                            Löschen
+                        </button>
+                    </div>
+                    <canvas id="sigCanvasGast" width="320" height="110"
+                        style="width: 100%; height: 110px; background: #ffffff; border-radius: 6px; touch-action: none; display: block;"></canvas>
+                </div>
+            </div>
+        </div>
+
  </div>
 
  <!-- INHALT TAB 3: WECHSEL & RANGLISTE (Links und Rechts aufgeteilt, ohne Scrollbalken) -->
@@ -4738,12 +4764,18 @@ function druckeSpielberichtPDF() {
         }
         html += '</tbody></table>';
 
-        // Unterschriftenfelder
-        html += '<div style="margin-top: 50px; display: flex; justify-content: space-between; font-size:12px;">';
-        html += '<div style="width: 45%; border-top: 1px solid #000; text-align: center; padding-top: 5px;">Unterschrift Kapitän HEIM (' + (localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || "Heim") + ')</div>';
-        html += '<div style="width: 45%; border-top: 1px solid #000; text-align: center; padding-top: 5px;">Unterschrift Kapitän GAST (' + (localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || "Gast") + ')</div>';
-        html += '</div>';
-        html += '</body></html>';
+            // Unterschriftenfelder
+            var sigHeim = localStorage.getItem('mkk_unterschrift_Heim') || '';
+            var sigGast = localStorage.getItem('mkk_unterschrift_Gast') || '';
+            var sigImgHeim = sigHeim ? '<img src="' + sigHeim + '" style="max-height:55px; display:block; margin:0 auto 4px auto;">' : '<div style="height:55px;"></div>';
+            var sigImgGast = sigGast ? '<img src="' + sigGast + '" style="max-height:55px; display:block; margin:0 auto 4px auto;">' : '<div style="height:55px;"></div>';
+
+            html += '<div style="margin-top: 25px; display: flex; justify-content: space-between; font-size:12px;">';
+            html += '<div style="width: 45%; text-align: center;">' + sigImgHeim + '<div style="border-top: 1px solid #000; padding-top: 5px;">Unterschrift Kapitän HEIM (' + (localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || "Heim") + ')</div></div>';
+            html += '<div style="width: 45%; text-align: center;">' + sigImgGast + '<div style="border-top: 1px solid #000; padding-top: 5px;">Unterschrift Kapitän GAST (' + (localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || "Gast") + ')</div></div>';
+            html += '</div>';
+            html += '</body></html>';
+
 
         var printWindow = window.open('', '_blank');
         if (!printWindow) {
@@ -5369,8 +5401,75 @@ function zeigeLustigesHighScorePopup(punkte) {
         }
     }
 
+    function initUnterschriftFeld(typ) {
+        const canvas = document.getElementById(`sigCanvas${typ}`);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const speicherKey = `mkk_unterschrift_${typ}`;
+        let zeichnet = false;
+
+        const gespeichert = localStorage.getItem(speicherKey);
+        if (gespeichert) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            img.src = gespeichert;
+        }
+
+        function punktHolen(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            zeichnet = true;
+            const p = punktHolen(e);
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!zeichnet) return;
+            e.preventDefault();
+            const p = punktHolen(e);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+        });
+
+        function fertig() {
+            if (!zeichnet) return;
+            zeichnet = false;
+            localStorage.setItem(speicherKey, canvas.toDataURL('image/png'));
+        }
+
+        canvas.addEventListener('pointerup', fertig);
+        canvas.addEventListener('pointercancel', fertig);
+    }
+
+    function loescheUnterschrift(typ) {
+        const canvas = document.getElementById(`sigCanvas${typ}`);
+        if (canvas) {
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        }
+        localStorage.removeItem(`mkk_unterschrift_${typ}`);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initUnterschriftFeld('Heim');
+        initUnterschriftFeld('Gast');
+    });
+
     // ... hier endet dein bisheriger Code ...
     </script>
+
 
 
 
