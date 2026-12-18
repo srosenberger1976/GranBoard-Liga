@@ -2,9 +2,11 @@
   "name": "GranBoard - Liga",
   "short_name": "GranBoard - Liga",
   "start_url": "./index.html",
-  "display": "standalone",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "background_color": "#111111",
-  "theme_color": "#2c3e50",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "icon-192.png",
@@ -18,4 +20,3 @@
     }
   ]
 }
-
