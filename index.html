@@ -1150,9 +1150,10 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
         <div style="font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
             ✅ Aktuelle Auswahl prüfen:
         </div>
-        <div id="kontrollBannerText" style="font-size: 15px; font-weight: 900; color: #00ea92; line-height: 1.4;">
-            MKK Liga • Open In / Open Out • Full Bull (50/50)
-        </div>
+                <div id="kontrollBannerText" style="font-size: 15px; font-weight: 900; color: #00ea92; line-height: 1.4;">
+                    GranBoard  • Open In / Open Out • Full Bull (50/50)
+                </div>
+
     </div>
 
 
@@ -1352,12 +1353,29 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
   <!-- INHALT TAB 2: NUR SPIELBERICHT (Vollbild) -->
  <div class="tab-content" id="tabContentReport">
    <div class="scroll-panel" style="width: 100%; max-width: 800px; margin: 0 auto;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-       <h2 style="font-size:16px; color:#00ea92; margin: 0;"> Offizieller MKK Liga-Spielbericht 📋</h2>
-       <button onclick="druckeSpielberichtPDF()" style="background: #ffc107; color: black; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px;">
-         📄 PDF / Drucken
-       </button>
-     </div>
+
+
+
+
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px;">
+                <h2 style="font-size:16px; color:#00ea92; margin: 0;">Offizieller GranBoard Spielbericht</h2>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+
+                    <button type="button" onclick="oeffneUnterschriftPopup('Heim')"
+                        style="background: #00d2ff; color: #000; border: none; padding: 6px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: none;">
+                        ✍ Heim
+                    </button>
+                    <button type="button" onclick="oeffneUnterschriftPopup('Gast')"
+                        style="background: #ff0055; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 12px; box-shadow: none;">
+                        ✍ Gast
+                    </button>
+                    <button onclick="druckeSpielberichtPDF()" style="background: #ffc107; color: black; border: none; padding: 6px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px;">
+                        PDF / Drucken
+                    </button>
+                </div>
+            </div>
+
+  
 
      <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:22px; font-weight:bold; color:#00ea92; background:rgba(0,0,0,0.2); padding:10px; border-radius:6px; border: 1px solid rgba(0,234,146,0.2);">
        <span>Gesamt-Ergebnis:</span>
@@ -1367,33 +1385,74 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
         <!-- Neues separates Feld für die Kapitäne -->
         <div id="kapitaeneAnzeigeContainer"></div>
 
+         
+
+
+
+
+
+
+
+
             <div style="flex-grow:1; overflow-y:auto;" id="spielplanContainer">
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #333;">
-                <div style="background: #141414; border: 1px solid #00d2ff; border-radius: 8px; padding: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 12px; color: #00d2ff; font-weight: bold;">Unterschrift Kapitän HEIM</span>
+                <div style="background: #141414; border: 1px solid #00d2ff; border-radius: 8px; padding: 8px; text-align: center;">
+                    <div style="font-size: 12px; color: #00d2ff; font-weight: bold; margin-bottom: 6px;">Kapitän HEIM</div>
+                    <img id="sigPreviewHeim" alt="Unterschrift Heim"
+                        style="display: none; width: 100%; height: 60px; object-fit: contain; background: #ffffff; border-radius: 6px; margin-bottom: 6px;">
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" onclick="oeffneUnterschriftPopup('Heim')"
+                            style="flex: 1; background: #00d2ff; color: #000; border: none; padding: 8px 6px; font-size: 12px; border-radius: 6px; box-shadow: none;">
+                            ✍ Unterschreiben
+                        </button>
                         <button type="button" onclick="loescheUnterschrift('Heim')"
-                            style="background: #ff4b5c; color: #fff; border: none; padding: 3px 8px; font-size: 11px; border-radius: 4px; box-shadow: none;">
-                            Löschen
+                            style="background: #ff4b5c; color: #fff; border: none; padding: 8px 10px; font-size: 12px; border-radius: 6px; box-shadow: none;">
+                            ✕
                         </button>
                     </div>
-                    <canvas id="sigCanvasHeim" width="320" height="110"
-                        style="width: 100%; height: 110px; background: #ffffff; border-radius: 6px; touch-action: none; display: block;"></canvas>
                 </div>
 
-                <div style="background: #141414; border: 1px solid #ff0055; border-radius: 8px; padding: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 12px; color: #ff0055; font-weight: bold;">Unterschrift Kapitän GAST</span>
+                <div style="background: #141414; border: 1px solid #ff0055; border-radius: 8px; padding: 8px; text-align: center;">
+                    <div style="font-size: 12px; color: #ff0055; font-weight: bold; margin-bottom: 6px;">Kapitän GAST</div>
+                    <img id="sigPreviewGast" alt="Unterschrift Gast"
+                        style="display: none; width: 100%; height: 60px; object-fit: contain; background: #ffffff; border-radius: 6px; margin-bottom: 6px;">
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" onclick="oeffneUnterschriftPopup('Gast')"
+                            style="flex: 1; background: #ff0055; color: #fff; border: none; padding: 8px 6px; font-size: 12px; border-radius: 6px; box-shadow: none;">
+                            ✍ Unterschreiben
+                        </button>
                         <button type="button" onclick="loescheUnterschrift('Gast')"
-                            style="background: #ff4b5c; color: #fff; border: none; padding: 3px 8px; font-size: 11px; border-radius: 4px; box-shadow: none;">
-                            Löschen
+                            style="background: #ff4b5c; color: #fff; border: none; padding: 8px 10px; font-size: 12px; border-radius: 6px; box-shadow: none;">
+                            ✕
                         </button>
                     </div>
-                    <canvas id="sigCanvasGast" width="320" height="110"
-                        style="width: 100%; height: 110px; background: #ffffff; border-radius: 6px; touch-action: none; display: block;"></canvas>
                 </div>
+            </div>
+        </div>
+
+        <div id="signatureModal" style="display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(0, 0, 0, 0.96); z-index: 10010; flex-direction: column; justify-content: space-between; padding: 14px; box-sizing: border-box;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <span id="signatureModalTitle" style="font-size: 16px; font-weight: 900; color: #00ea92; text-transform: uppercase;">Unterschrift</span>
+                <button type="button" onclick="schliesseUnterschriftPopup()"
+                    style="background: #444; color: #fff; border: none; padding: 8px 12px; font-size: 13px; border-radius: 8px; box-shadow: none;">
+                    Abbrechen
+                </button>
+            </div>
+            <div style="flex: 1; display: flex; align-items: center; justify-content: center; margin: 12px 0; min-height: 0;">
+                <canvas id="sigModalCanvas"
+                    style="width: 100%; height: 100%; background: #ffffff; border-radius: 12px; border: 3px solid #00ea92; touch-action: none; display: block;"></canvas>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="leereAktivesUnterschriftCanvas()"
+                    style="flex: 1; background: #ff4b5c; color: #fff; border: none; padding: 14px; font-size: 14px; border-radius: 10px; box-shadow: none; text-transform: uppercase;">
+                    Neu zeichnen
+                </button>
+                <button type="button" onclick="speichereUnterschriftAusPopup()"
+                    style="flex: 1.4; background: #00ea92; color: #000; border: none; padding: 14px; font-size: 14px; font-weight: 900; border-radius: 10px; box-shadow: none; text-transform: uppercase;">
+                    Übernehmen
+                </button>
             </div>
         </div>
 
@@ -1855,7 +1914,8 @@ function aktualisiereKontrollBanner() {
     const bannerText = document.getElementById('kontrollBannerText');
     if (!bannerText) return;
 
-    const ligaName = ligaEl ? ligaEl.options[ligaEl.selectedIndex].text.split(' (')[0] : "MKK Liga";
+        const ligaName = ligaEl ? ligaEl.options[ligaEl.selectedIndex].text.split(' (')[0] : "GranBoard";
+
     const varName = varEl ? varEl.options[varEl.selectedIndex].text.replace(' (Standard)', '') : "Open In / Open Out";
     const bullName = (bullEl && bullEl.value === "50/50") ? "Fat Bull (50/50)" : "Split Bull (25/50)";
 
@@ -4583,19 +4643,27 @@ function druckeSpielberichtPDF() {
             return einsaetze;
         }
 
-        var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MKK Liga Spielbericht</title><style>';
-        html += 'body { font-family: Arial, sans-serif; color: #000; background: #fff; padding: 20px; font-size: 12px; }';
-        html += 'h1, h2 { text-transform: uppercase; margin-bottom: 5px; border-bottom: 2px solid #000; padding-bottom: 3px; }';
-        html += '.meta-zeile { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; font-size: 13px; }';
-        html += 'table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 11px; }';
-        html += 'th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }';
-        html += 'th { background-color: #f2f2f2; font-weight: bold; }';
-        html += '.text-center { text-align: center; }';
-        html += '.header-box { display: flex; justify-content: space-between; font-size: 16px; font-weight: bold; margin-bottom: 20px; border: 3px solid #000; padding: 10px; }';
-        html += '.aktiv-aktiv { font-weight: bold !important; background-color: #f9f9f9; }';
-        html += '</style></head><body>';
 
-        html += '<h1>OFFIZIELLER SPIELBERICHT - MKK DART LIGA</h1>';
+            var gewaehlteLiga = localStorage.getItem('mkk_gewaehlteLiga') ||
+                (document.getElementById('ligaAuswahlDropdown') ? document.getElementById('ligaAuswahlDropdown').value : 'MKK');
+            var ligaKuerzel = (gewaehlteLiga === 'DSH') ? 'DSH' : 'MKK';
+
+
+
+            var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>GranBoard Spielbericht</title><style>';
+            html += 'body { font-family: Arial, sans-serif; color: #000; background: #fff; padding: 20px; font-size: 12px; }';
+            html += 'h1, h2 { text-transform: uppercase; margin-bottom: 5px; border-bottom: 2px solid #000; padding-bottom: 3px; }';
+            html += '.meta-zeile { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; font-size: 13px; }';
+            html += 'table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 11px; }';
+            html += 'th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }';
+            html += 'th { background-color: #f2f2f2; font-weight: bold; }';
+            html += '.text-center { text-align: center; }';
+            html += '.header-box { display: flex; justify-content: space-between; font-size: 16px; font-weight: bold; margin-bottom: 20px; border: 3px solid #000; padding: 10px; }';
+            html += '.aktiv-aktiv { font-weight: bold !important; background-color: #f9f9f9; }';
+            html += '</style></head><body>';
+
+            html += '<h1>OFFIZIELLER SPIELBERICHT - GRANBOARD</h1>';
+
         html += '<div class="meta-zeile"><div>Spielmodus: 501 / Cricket Multi-Match</div><div>Datum: ' + aktuellesDatumText + '</div></div>';
         html += '<div class="header-box"><div>HEIM: ' + heimTeamName + '</div><div style="font-size:22px;">' + ergebnisText + '</div><div>GAST: ' + gastTeamName + '</div></div>';
 
@@ -4759,12 +4827,16 @@ function druckeSpielberichtPDF() {
             }
         });
 
-        if (!hatHighlights) {
-            html += '<tr><td colspan="4" class="text-center">Keine besonderen Highlights in diesem Match erzielt.</td></tr>';
-        }
-        html += '</tbody></table>';
 
-            // Unterschriftenfelder
+
+
+
+            if (!hatHighlights) {
+                html += '<tr><td colspan="4" class="text-center">Keine besonderen Highlights in diesem Match erzielt.</td></tr>';
+            }
+            html += '</tbody></table>';
+
+            // >>> AB HIER DEN ALTEN BLOCK "// Unterschriftenfelder" ERSETZEN <<<
             var sigHeim = localStorage.getItem('mkk_unterschrift_Heim') || '';
             var sigGast = localStorage.getItem('mkk_unterschrift_Gast') || '';
             var sigImgHeim = sigHeim ? '<img src="' + sigHeim + '" style="max-height:55px; display:block; margin:0 auto 4px auto;">' : '<div style="height:55px;"></div>';
@@ -4775,9 +4847,10 @@ function druckeSpielberichtPDF() {
             html += '<div style="width: 45%; text-align: center;">' + sigImgGast + '<div style="border-top: 1px solid #000; padding-top: 5px;">Unterschrift Kapitän GAST (' + (localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || "Gast") + ')</div></div>';
             html += '</div>';
             html += '</body></html>';
+            // >>> ENDE ERSETZUNG <<<
 
+            var printWindow = window.open('', '_blank');
 
-        var printWindow = window.open('', '_blank');
         if (!printWindow) {
             alert("Pop-up wurde vom Browser blockiert! Bitte Pop-ups für diese Seite erlauben.");
             return;
@@ -5401,19 +5474,31 @@ function zeigeLustigesHighScorePopup(punkte) {
         }
     }
 
-    function initUnterschriftFeld(typ) {
-        const canvas = document.getElementById(`sigCanvas${typ}`);
+
+
+
+    let aktivesUnterschriftTeam = null;
+    let sigModalInitialisiert = false;
+    let sigModalZeichnet = false;
+
+    function aktualisiereUnterschriftVorschau(typ) {
+        const img = document.getElementById(`sigPreview${typ}`);
+        if (!img) return;
+        const gespeichert = localStorage.getItem(`mkk_unterschrift_${typ}`);
+        if (gespeichert) {
+            img.src = gespeichert;
+            img.style.display = 'block';
+        } else {
+            img.removeAttribute('src');
+            img.style.display = 'none';
+        }
+    }
+
+    function initUnterschriftModalCanvas() {
+        if (sigModalInitialisiert) return;
+        const canvas = document.getElementById('sigModalCanvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const speicherKey = `mkk_unterschrift_${typ}`;
-        let zeichnet = false;
-
-        const gespeichert = localStorage.getItem(speicherKey);
-        if (gespeichert) {
-            const img = new Image();
-            img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            img.src = gespeichert;
-        }
 
         function punktHolen(e) {
             const rect = canvas.getBoundingClientRect();
@@ -5426,10 +5511,10 @@ function zeigeLustigesHighScorePopup(punkte) {
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             canvas.setPointerCapture(e.pointerId);
-            zeichnet = true;
+            sigModalZeichnet = true;
             const p = punktHolen(e);
             ctx.strokeStyle = '#000000';
-            ctx.lineWidth = 2.6;
+            ctx.lineWidth = Math.max(3, Math.round(canvas.width / 220));
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.beginPath();
@@ -5437,38 +5522,93 @@ function zeigeLustigesHighScorePopup(punkte) {
         });
 
         canvas.addEventListener('pointermove', (e) => {
-            if (!zeichnet) return;
+            if (!sigModalZeichnet) return;
             e.preventDefault();
             const p = punktHolen(e);
             ctx.lineTo(p.x, p.y);
             ctx.stroke();
         });
 
-        function fertig() {
-            if (!zeichnet) return;
-            zeichnet = false;
-            localStorage.setItem(speicherKey, canvas.toDataURL('image/png'));
+        function beenden() {
+            sigModalZeichnet = false;
         }
 
-        canvas.addEventListener('pointerup', fertig);
-        canvas.addEventListener('pointercancel', fertig);
+        canvas.addEventListener('pointerup', beenden);
+        canvas.addEventListener('pointercancel', beenden);
+        sigModalInitialisiert = true;
+    }
+
+    function oeffneUnterschriftPopup(typ) {
+        aktivesUnterschriftTeam = typ;
+        const modal = document.getElementById('signatureModal');
+        const title = document.getElementById('signatureModalTitle');
+        const canvas = document.getElementById('sigModalCanvas');
+        if (!modal || !canvas) return;
+
+        initUnterschriftModalCanvas();
+
+        const kapName = typ === 'Heim'
+            ? (localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || 'Heim')
+            : (localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || 'Gast');
+        if (title) {
+            title.innerText = `Unterschrift Kapitän ${typ.toUpperCase()} (${kapName})`;
+            title.style.color = typ === 'Heim' ? '#00d2ff' : '#ff0055';
+        }
+        canvas.style.borderColor = typ === 'Heim' ? '#00d2ff' : '#ff0055';
+
+        modal.style.display = 'flex';
+
+        requestAnimationFrame(() => {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(300, Math.round(rect.width * dpr));
+            canvas.height = Math.max(150, Math.round(rect.height * dpr));
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const gespeichert = localStorage.getItem(`mkk_unterschrift_${typ}`);
+            if (gespeichert) {
+                const img = new Image();
+                img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                img.src = gespeichert;
+            }
+        });
+    }
+
+    function leereAktivesUnterschriftCanvas() {
+        const canvas = document.getElementById('sigModalCanvas');
+        if (!canvas) return;
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function speichereUnterschriftAusPopup() {
+        if (!aktivesUnterschriftTeam) return;
+        const canvas = document.getElementById('sigModalCanvas');
+        if (!canvas) return;
+        localStorage.setItem(`mkk_unterschrift_${aktivesUnterschriftTeam}`, canvas.toDataURL('image/png'));
+        aktualisiereUnterschriftVorschau(aktivesUnterschriftTeam);
+        schliesseUnterschriftPopup();
+    }
+
+    function schliesseUnterschriftPopup() {
+        const modal = document.getElementById('signatureModal');
+        if (modal) modal.style.display = 'none';
+        aktivesUnterschriftTeam = null;
     }
 
     function loescheUnterschrift(typ) {
-        const canvas = document.getElementById(`sigCanvas${typ}`);
-        if (canvas) {
-            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-        }
         localStorage.removeItem(`mkk_unterschrift_${typ}`);
+        aktualisiereUnterschriftVorschau(typ);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        initUnterschriftFeld('Heim');
-        initUnterschriftFeld('Gast');
+        aktualisiereUnterschriftVorschau('Heim');
+        aktualisiereUnterschriftVorschau('Gast');
     });
 
     // ... hier endet dein bisheriger Code ...
     </script>
+
 
 
 
