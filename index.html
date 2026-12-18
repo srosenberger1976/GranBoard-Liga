@@ -1262,13 +1262,18 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 
 
 
-    <button type="button" onclick="oeffneLiveSoundMixer()" 
-            style="background: linear-gradient(180deg, #2ecc71, #218838); color: white; border-top: 1px solid #a3ffcb; padding: 8px 12px; font-size: 12px;">
-        🔊 Mixer
-    </button>
-</div>
+            <button type="button" onclick="oeffneLiveSoundMixer()"
+                style="background: linear-gradient(180deg, #2ecc71, #218838); color: white; border-top: 1px solid #a3ffcb; padding: 8px 12px; font-size: 12px;">
+                Mixer
+            </button>
+            <button type="button" id="fullscreenBtn" onclick="toggleVollbild()"
+                style="background: linear-gradient(180deg, #444, #222); color: #fff; border-top: 1px solid #666; padding: 8px 12px; font-size: 12px;">
+                ⛶ Vollbild
+            </button>
+        </div>
 
-<!-- SCHWEBENDES SOUND-MIXER FENSTER -->
+        <!-- SCHWEBENDES SOUND-MIXER FENSTER -->
+
 <div id="liveSoundMixerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box;">
     <div style="background: linear-gradient(145deg, #222, #141414); border: 2px solid #00ea92; border-radius: 16px; width: 100%; max-width: 500px; max-height: 85vh; display: flex; flex-direction: column; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.9);">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 12px;">
@@ -5300,16 +5305,36 @@ function zeigeLustigesHighScorePopup(punkte) {
 
     overlay.style.display = "flex";
 
-    setTimeout(() => {
-        overlay.style.display = "none";
-    }, 5500);
-}
-// === ENDE NEU ===
+        setTimeout(() => {
+            overlay.style.display = "none";
+        }, 5500);
+    }
+    // === ENDE NEU ===
 
+    function toggleVollbild() {
+        const doc = document;
+        const el = document.documentElement;
+        const btn = document.getElementById('fullscreenBtn');
 
-  // ... hier endet dein bisheriger Code ...
-</script>
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+            if (el.requestFullscreen) {
+                el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+            } else if (el.webkitRequestFullscreen) {
+                el.webkitRequestFullscreen();
+            }
+            if (btn) btn.innerText = '✕ Beenden';
+        } else {
+            if (doc.exitFullscreen) {
+                doc.exitFullscreen().catch(() => {});
+            } else if (doc.webkitExitFullscreen) {
+                doc.webkitExitFullscreen();
+            }
+            if (btn) btn.innerText = '⛶ Vollbild';
+        }
+    }
 
+    // ... hier endet dein bisheriger Code ...
+    </script>
 
 
 
