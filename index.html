@@ -910,6 +910,67 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
     margin: 0 !important;
 }
 
+@keyframes dart150Einflug {
+    0% {
+        opacity: 0;
+        transform: translate(190px, -170px) scale(2.1) rotate(-18deg);
+    }
+    75% {
+        opacity: 1;
+        transform: translate(-4px, 3px) scale(0.96) rotate(2deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+    }
+}
+
+@keyframes dart150Ring {
+    0% {
+        opacity: 0.95;
+        transform: scale(0.2);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(2.2);
+    }
+}
+
+#dart150Overlay .dart-flug {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+#dart150Overlay.aktiv .dart-flug-1 {
+    animation: dart150Einflug 0.42s cubic-bezier(0.2, 0.85, 0.3, 1) 0.1s forwards;
+}
+
+#dart150Overlay.aktiv .dart-flug-2 {
+    animation: dart150Einflug 0.42s cubic-bezier(0.2, 0.85, 0.3, 1) 0.48s forwards;
+}
+
+#dart150Overlay.aktiv .dart-flug-3 {
+    animation: dart150Einflug 0.42s cubic-bezier(0.2, 0.85, 0.3, 1) 0.86s forwards;
+}
+
+#dart150Overlay .dart-ring {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+#dart150Overlay.aktiv .dart-ring-1 {
+    animation: dart150Ring 0.55s ease-out 0.46s forwards;
+}
+
+#dart150Overlay.aktiv .dart-ring-2 {
+    animation: dart150Ring 0.55s ease-out 0.84s forwards;
+}
+
+#dart150Overlay.aktiv .dart-ring-3 {
+    animation: dart150Ring 0.55s ease-out 1.22s forwards;
+}
 
 
 
@@ -4027,11 +4088,13 @@ if (Object.values(meinBoard).every(hits => hits >= 3)) {
       if (!window.spielerStats) window.spielerStats = {};
       if (!window.spielerStats[aktName]) window.spielerStats[aktName] = { h180: 0, h150: 0, hf100: 0, assists: 0, siege: 0 };
  
-      if (rundenSumme === 180) { 
-        window.spielerStats[aktName].h180++; log(` 180er von 🔥 ${aktName}!`); 
-      } else if (rundenSumme === 150) { 
-        window.spielerStats[aktName].h150++; log(` Exakt 150 🎯 Punkte Aufnahme von ${aktName}!`); 
-         
+                if (rundenSumme === 180) {
+                    window.spielerStats[aktName].h180++; log(`180er von ${aktName}!`);
+                } else if (rundenSumme === 150) {
+                    window.spielerStats[aktName].h150++; log(`Exakt 150 Punkte Aufnahme von ${aktName}!`);
+                    if (typeof zeige150DartAnimation === 'function') zeige150DartAnimation(aktName);
+                
+
 
 
 
@@ -5585,242 +5648,87 @@ function zeigeLustigesHighScorePopup(punkte) {
             if (neuesFeld) neuesFeld.focus();
             return;
         }
+
+
+
+
+
         if (typeof sichereDropdownZustandFuerF5 === 'function') {
             sichereDropdownZustandFuerF5();
         }
     }
 
+    function zeige150DartAnimation(spielerName) {
+        document.querySelectorAll('[id*="Overlay"], [id*="overlay"]').forEach(function(el) {
+            if (el.id !== 'dart150Overlay' && el.style.display !== 'none') {
+                el.style.display = 'none';
+            }
+        });
 
-
-
-    let aktivesUnterschriftTeam = null;
-    let sigModalInitialisiert = false;
-    let sigModalZeichnet = false;
-
-    function aktualisiereUnterschriftVorschau(typ) {
-        const img = document.getElementById(`sigPreview${typ}`);
-        if (!img) return;
-        const gespeichert = localStorage.getItem(`mkk_unterschrift_${typ}`);
-        if (gespeichert) {
-            img.src = gespeichert;
-            img.style.display = 'block';
-        } else {
-            img.removeAttribute('src');
-            img.style.display = 'none';
-        }
-    }
-
-    function initUnterschriftModalCanvas() {
-        if (sigModalInitialisiert) return;
-        const canvas = document.getElementById('sigModalCanvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-
-        function punktHolen(e) {
-            const rect = canvas.getBoundingClientRect();
-            return {
-                x: (e.clientX - rect.left) * (canvas.width / rect.width),
-                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        var overlay = document.getElementById('dart150Overlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'dart150Overlay';
+            overlay.style.cssText = 'display:none; position:fixed; inset:0; z-index:99999; background:#000000; flex-direction:column; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
+            overlay.onclick = function() {
+                overlay.style.display = 'none';
+                overlay.classList.remove('aktiv');
             };
+            overlay.innerHTML =
+                '<div id="dart150Titel" style="font-size:clamp(34px,7vw,62px); font-weight:900; color:#00ea92; text-shadow:0 0 24px rgba(0,234,146,0.7); margin-bottom:6px; letter-spacing:2px;">150!</div>' +
+                '<div id="dart150Sub" style="font-size:18px; color:#ffc107; font-weight:bold; margin-bottom:14px; text-align:center;"></div>' +
+                '<svg viewBox="0 0 320 320" style="width:min(76vw,340px); height:min(76vw,340px); overflow:visible;">' +
+                    '<circle cx="160" cy="160" r="146" fill="#111" stroke="#444" stroke-width="6"/>' +
+                    '<circle cx="160" cy="160" r="126" fill="#1c1c1c" stroke="#d9383a" stroke-width="12"/>' +
+                    '<circle cx="160" cy="160" r="82" fill="#161616" stroke="#1f9d55" stroke-width="11"/>' +
+                    '<circle cx="160" cy="160" r="24" fill="#1f9d55" stroke="#eee" stroke-width="2"/>' +
+                    '<circle cx="160" cy="160" r="11" fill="#d9383a" stroke="#eee" stroke-width="2"/>' +
+                    '<circle class="dart-ring dart-ring-1" cx="152" cy="154" r="18" fill="none" stroke="#00ea92" stroke-width="4"/>' +
+                    '<circle class="dart-ring dart-ring-2" cx="168" cy="155" r="18" fill="none" stroke="#00ea92" stroke-width="4"/>' +
+                    '<circle class="dart-ring dart-ring-3" cx="160" cy="167" r="18" fill="none" stroke="#ffc107" stroke-width="4"/>' +
+                    '<g class="dart-flug dart-flug-1">' +
+                        '<line x1="152" y1="154" x2="212" y2="96" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round"/>' +
+                        '<polygon points="200,108 228,80 232,96 212,102" fill="#00d2ff"/>' +
+                        '<polygon points="200,108 228,80 212,76 206,96" fill="#0090b8"/>' +
+                    '</g>' +
+                    '<g class="dart-flug dart-flug-2">' +
+                        '<line x1="168" y1="155" x2="232" y2="104" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round"/>' +
+                        '<polygon points="218,115 248,90 250,106 230,111" fill="#00ea92"/>' +
+                        '<polygon points="218,115 248,90 232,85 225,104" fill="#009e63"/>' +
+                    '</g>' +
+                    '<g class="dart-flug dart-flug-3">' +
+                        '<line x1="160" y1="167" x2="224" y2="122" stroke="#e5e7eb" stroke-width="4" stroke-linecap="round"/>' +
+                        '<polygon points="210,132 242,109 242,126 222,129" fill="#ffc107"/>' +
+                        '<polygon points="210,132 242,109 226,102 218,121" fill="#d39e00"/>' +
+                    '</g>' +
+                '</svg>';
+            document.body.appendChild(overlay);
         }
 
-        canvas.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            canvas.setPointerCapture(e.pointerId);
-            sigModalZeichnet = true;
-            const p = punktHolen(e);
-            ctx.strokeStyle = '#000000';
-            ctx.lineWidth = Math.max(3, Math.round(canvas.width / 220));
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            if (!sigModalZeichnet) return;
-            e.preventDefault();
-            const p = punktHolen(e);
-            ctx.lineTo(p.x, p.y);
-            ctx.stroke();
-        });
-
-        function beenden() {
-            sigModalZeichnet = false;
+        var sub = document.getElementById('dart150Sub');
+        if (sub) {
+            sub.innerText = spielerName
+                ? (spielerName + ' – DU DARTSCHLAMPE, WEITER SO!')
+                : 'DU DARTSCHLAMPE, WEITER SO!';
         }
 
-        canvas.addEventListener('pointerup', beenden);
-        canvas.addEventListener('pointercancel', beenden);
-        sigModalInitialisiert = true;
+        overlay.classList.remove('aktiv');
+        overlay.style.display = 'flex';
+        void overlay.offsetWidth;
+        overlay.classList.add('aktiv');
+
+        clearTimeout(window.mkk150AnimTimer);
+        window.mkk150AnimTimer = setTimeout(function() {
+            overlay.style.display = 'none';
+            overlay.classList.remove('aktiv');
+        }, 3200);
     }
-
-    function oeffneUnterschriftPopup(typ) {
-        aktivesUnterschriftTeam = typ;
-        const modal = document.getElementById('signatureModal');
-        const title = document.getElementById('signatureModalTitle');
-        const canvas = document.getElementById('sigModalCanvas');
-        if (!modal || !canvas) return;
-
-        initUnterschriftModalCanvas();
-
-        const kapName = typ === 'Heim'
-            ? (localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || 'Heim')
-            : (localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || 'Gast');
-        if (title) {
-            title.innerText = `Unterschrift Kapitän ${typ.toUpperCase()} (${kapName})`;
-            title.style.color = typ === 'Heim' ? '#00d2ff' : '#ff0055';
-        }
-        canvas.style.borderColor = typ === 'Heim' ? '#00d2ff' : '#ff0055';
-
-        modal.style.display = 'flex';
-
-        requestAnimationFrame(() => {
-            const rect = canvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-            canvas.width = Math.max(300, Math.round(rect.width * dpr));
-            canvas.height = Math.max(150, Math.round(rect.height * dpr));
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const gespeichert = localStorage.getItem(`mkk_unterschrift_${typ}`);
-            if (gespeichert) {
-                const img = new Image();
-                img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                img.src = gespeichert;
-            }
-        });
-    }
-
-    function leereAktivesUnterschriftCanvas() {
-        const canvas = document.getElementById('sigModalCanvas');
-        if (!canvas) return;
-        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-    }
-
-    function speichereUnterschriftAusPopup() {
-        if (!aktivesUnterschriftTeam) return;
-        const canvas = document.getElementById('sigModalCanvas');
-        if (!canvas) return;
-        localStorage.setItem(`mkk_unterschrift_${aktivesUnterschriftTeam}`, canvas.toDataURL('image/png'));
-        aktualisiereUnterschriftVorschau(aktivesUnterschriftTeam);
-        schliesseUnterschriftPopup();
-    }
-
-    function schliesseUnterschriftPopup() {
-        const modal = document.getElementById('signatureModal');
-        if (modal) modal.style.display = 'none';
-        aktivesUnterschriftTeam = null;
-    }
-
-    function loescheUnterschrift(typ) {
-        localStorage.removeItem(`mkk_unterschrift_${typ}`);
-        aktualisiereUnterschriftVorschau(typ);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        aktualisiereUnterschriftVorschau('Heim');
-        aktualisiereUnterschriftVorschau('Gast');
-    });
-
-
-
-
-
-
-
-
-    function oeffneSpielAusBericht(idx) {
-        if (typeof ligaSpiele === 'undefined' || !ligaSpiele[idx]) return;
-        const spiel = ligaSpiele[idx];
-        const erg = (spiel.ergebnis || '').trim();
-        const istUebersprungen = (erg === 'Offen' || erg === 'Skipped');
-        const istGewertet = (erg === '1 : 0' || erg === '1:0' || erg === '0 : 1' || erg === '0:1');
-
-        const hinweis = istUebersprungen
-            ? `Offenes Spiel ${spiel.id} (${spiel.modus}) jetzt nachholen?`
-            : (istGewertet
-
-                ? `Spiel ${spiel.id} (${spiel.modus}) wirklich wiederholen?\nNur die Wertung dieses Spiels wird zurückgesetzt; alle anderen Spiele bleiben unverändert.`
-                : `Zu Spiel ${spiel.id} (${spiel.modus}) springen und starten?`);
-
-        if (!confirm(hinweis)) return;
-
-        // Nur falls dieses einzelne Spiel schon gewertet war: dessen Wertung sauber abziehen
-        if (istGewertet) {
-            if (erg === '1 : 0' || erg === '1:0') {
-                heimGesamtPunkte = Math.max(0, heimGesamtPunkte - 1);
-            } else {
-                gastGesamtPunkte = Math.max(0, gastGesamtPunkte - 1);
-            }
-
-            if (spiel.ausmacher && window.spielerStats && window.spielerStats[spiel.ausmacher]) {
-                window.spielerStats[spiel.ausmacher].siege = Math.max(0, (window.spielerStats[spiel.ausmacher].siege || 0) - 1);
-            }
-
-            if (spiel.reihenfolge && spiel.reihenfolge.length === 4 && spiel.ausmacher) {
-                const gewinnerKuerzel = spiel.reihenfolge.find(k => {
-                    const name = (typeof getAktuellenSpielerName === 'function')
-                        ? getAktuellenSpielerName(k, spiel.id)
-                        : (activePlayerNames[k] || k);
-                    return name === spiel.ausmacher;
-                });
-                if (gewinnerKuerzel) {
-                    const partnerKuerzel = spiel.reihenfolge.find(k => k !== gewinnerKuerzel && k.startsWith(gewinnerKuerzel.charAt(0)));
-                    if (partnerKuerzel) {
-                        const partnerName = (typeof getAktuellenSpielerName === 'function')
-                            ? getAktuellenSpielerName(partnerKuerzel, spiel.id)
-                            : (activePlayerNames[partnerKuerzel] || partnerKuerzel);
-                        if (window.spielerStats && window.spielerStats[partnerName]) {
-                            window.spielerStats[partnerName].assists = Math.max(0, (window.spielerStats[partnerName].assists || 0) - 1);
-                        }
-                    }
-                }
-            }
-        }
-
-        // Nur dieses eine Spiel zurück auf offen setzen
-        delete spiel.ergebnis;
-        delete spiel.ausmacher;
-
-        window.mkk_is_loading = false;
-        window.isPullingDarts = false;
-        window.currentTurnDarts = [];
-        currentMatchIndex = idx;
-
-        ladeAktuellesMatch();
-        if (typeof updateRangliste === 'function') updateRangliste();
-        if (typeof renderSpielbericht === 'function') renderSpielbericht();
-        if (typeof speichereSpielstand === 'function') speichereSpielstand();
-        if (typeof switchTab === 'function') switchTab('game');
-    }
-
-
-
-    (function ladeAppVersion() {
-        var badge = document.getElementById('appVersionBadge');
-        if (!badge) return;
-        fetch('./sw.js', { cache: 'no-store' })
-            .then(function(r) { return r.text(); })
-            .then(function(txt) {
-                var m = txt.match(/CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
-                if (m && m[1]) {
-                    var kurz = m[1].match(/(v\d+.*)$/i);
-                    badge.innerText = kurz ? kurz[1] : m[1];
-                    badge.title = 'Geladener Cache: ' + m[1];
-                }
-            })
-            .catch(function() {
-                badge.innerText = 'lokal';
-            });
-    })();
-
-
-
-
-
 
     // ... hier endet dein bisheriger Code ...
     </script>
+
+
+
 
 
 
