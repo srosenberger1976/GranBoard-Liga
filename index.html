@@ -974,6 +974,47 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 
 
 
+/* X01: Schwarze Score-Box und untere Spieler-Leiste optisch zu einer großen Karte verbinden */
+#tabContentGame:not(:has(table)):not(:has(.cricket-grid)):not(:has(.cricket-board)) .center-match {
+    border-bottom: none !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    margin-bottom: 0 !important;
+    border: 2px solid #f5b301 !important;
+    border-bottom: none !important;
+}
+
+#tabContentGame:not(:has(table)):not(:has(.cricket-grid)):not(:has(.cricket-board)) .big-player {
+    border: 2px solid #f5b301 !important;
+    border-top: 1px solid rgba(245, 179, 1, 0.28) !important;
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+    margin-top: 0 !important;
+    background: linear-gradient(180deg, #0d0d0d, #161616) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 10px 18px !important;
+}
+
+#tabContentGame:not(:has(table)):not(:has(.cricket-grid)):not(:has(.cricket-board)) #playerTurn {
+    font-size: clamp(20px, 3.2vw, 34px) !important;
+    font-weight: 900 !important;
+    color: #ffffff !important;
+    letter-spacing: 0.4px;
+}
+
+#tabContentGame:not(:has(table)):not(:has(.cricket-grid)):not(:has(.cricket-board)) #wurfAnzeigeRechts {
+    font-size: clamp(18px, 2.8vw, 30px) !important;
+    font-weight: 800 !important;
+    color: #f5b301 !important;
+}
+
+
+
+
+
 
 </style>
 </head>
