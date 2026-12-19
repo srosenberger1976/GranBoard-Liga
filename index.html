@@ -2891,9 +2891,37 @@ function renderSpielbericht() {
     heimGesamtPunkte = heimGezaehlt;
     gastGesamtPunkte = gastGezaehlt;
 
+    try {
+        var ausmacherMap = JSON.parse(localStorage.getItem('mkk_ausmacher_map') || '{}');
+        var mapGeaendert = false;
+        if (typeof ligaSpiele !== 'undefined' && Array.isArray(ligaSpiele)) {
+            ligaSpiele.forEach(function(s) {
+                var e = (s.ergebnis || '').trim();
+                var gewertet = (e === '1 : 0' || e === '1:0' || e === '0 : 1' || e === '0:1');
+                if (!gewertet) {
+                    if (ausmacherMap[s.id]) {
+                        delete ausmacherMap[s.id];
+                        mapGeaendert = true;
+                    }
+                    return;
+                }
+                if (s.ausmacher && String(s.ausmacher).trim() !== '') {
+                    if (ausmacherMap[s.id] !== s.ausmacher) {
+                        ausmacherMap[s.id] = s.ausmacher;
+                        mapGeaendert = true;
+                    }
+                } else if (ausmacherMap[s.id]) {
+                    s.ausmacher = ausmacherMap[s.id];
+                }
+            });
+        }
+        if (mapGeaendert) {
+            localStorage.setItem('mkk_ausmacher_map', JSON.stringify(ausmacherMap));
+        }
+    } catch (e) {}
 
+    var kHeim = localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || "Nicht angegeben";
 
-  var kHeim = localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || "Nicht angegeben";
   var kGast = localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || "Nicht angegeben";
   
   window.kapitaenHeim = kHeim;
