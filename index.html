@@ -5724,6 +5724,32 @@ function zeigeLustigesHighScorePopup(punkte) {
         }, 3200);
     }
 
+
+
+ (function ladeAppVersion() {
+        var badge = document.getElementById('appVersionBadge');
+        if (!badge) return;
+        fetch('./sw.js', { cache: 'no-store' })
+            .then(function(r) { return r.text(); })
+            .then(function(txt) {
+                var m = txt.match(/CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+                if (m && m[1]) {
+                    var kurz = m[1].match(/(v\d+.*)$/i);
+                    badge.innerText = kurz ? kurz[1] : m[1];
+                    badge.title = 'Geladener Cache: ' + m[1];
+                }
+            })
+            .catch(function() {
+                badge.innerText = 'lokal';
+            });
+    })();
+
+
+
+
+
+
+
     // ... hier endet dein bisheriger Code ...
     </script>
 
