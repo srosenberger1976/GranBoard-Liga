@@ -446,7 +446,7 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 .m-id { width: 24px; font-weight: bold; color: #666; }
 .m-modus { width: 95px; color: #ffc107; }
 .m-vs { flex-grow: 1; }
-.m-score { width: 35px; text-align: right; font-weight: bold; color: #00ea92; }
+.m-score { min-width: 60px; width: auto; text-align: right; font-weight: bold; color: #00ea92; }
 
 .table-scroll-wrapper { width: 100%; overflow-x: auto; }
 .rank-table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
@@ -891,6 +891,24 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 /* === ENDE NEU === */
 
 
+
+/* Große X01-Punktzahl füllt die schwarze Box dynamisch, Cricket bleibt unberührt */
+.center-match {
+    container-type: size;
+}
+
+.center-match:not(:has(table)):not(:has(.cricket-grid)):not(:has(.cricket-board)) > div:has(> #scoreDisplay) {
+    height: 100% !important;
+}
+
+.center-match:not(:has(table)):not(:has(.cricket-grid)):not(:has(.cricket-board)) #scoreDisplay {
+    line-height: 0.9 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 100% !important;
+    margin: 0 !important;
+}
 
 
 
@@ -2156,11 +2174,34 @@ function startLigaSpiel() {
   window.kapitaenHeim = hKapEl && hKapEl.value.trim() !== "" ? hKapEl.value.trim() : "Nicht angegeben";
   window.kapitaenGast = gKapEl && gKapEl.value.trim() !== "" ? gKapEl.value.trim() : "Nicht angegeben";
 
+
+
+
+
+
   // BOMBENFEST SPEICHERN: Verhindert, dass F5 oder andere Funktionen die Namen jemals wieder überschreiben
   localStorage.setItem('mkk_teamNameHeim', window.teamNameHeim);
   localStorage.setItem('mkk_teamNameGast', window.teamNameGast);
   localStorage.setItem('mkk_kapitaenHeim', window.kapitaenHeim);
   localStorage.setItem('mkk_kapitaenGast', window.kapitaenGast);
+
+
+try {
+    var mkkStartSlots = ['H1','H2','H3','H4','HE1','HE2','HE3','HE4','G1','G2','G3','G4','GE1','GE2','GE3','GE4'];
+    var mkkStartNamen = {};
+    mkkStartSlots.forEach(function(k) {
+        var el = document.getElementById('input_' + k);
+        var val = el && el.value ? el.value.trim() : '';
+        if (val !== '') mkkStartNamen[k] = val;
+    });
+    if (Object.keys(mkkStartNamen).length > 0) {
+        activePlayerNames = Object.assign({}, activePlayerNames || {}, mkkStartNamen);
+        window.activePlayerNames = activePlayerNames;
+        localStorage.setItem('mkk_activePlayerNames', JSON.stringify(mkkStartNamen));
+    }
+} catch (e) {}
+
+
 
   const sliderVal = document.getElementById('pauseSlider') ? parseInt(document.getElementById('pauseSlider').value) : 5;
   pullDartsDuration = sliderVal * 1000;
@@ -2663,7 +2704,8 @@ function updateMultiScoreGrid(spiel) {
     if (scoreDisp && (typeof isPullingDarts === 'undefined' || !isPullingDarts)) {
         if (!istCricket) {
             scoreDisp.innerText = livePlayerScores[spiel.reihenfolge[activePlayerIdx]] || 501;
-            scoreDisp.style.setProperty('font-size', 'clamp(75px, 18vh, 190px)', 'important');
+                scoreDisp.style.setProperty('font-size', 'min(70cqh, 44cqw)', 'important');
+
         } else {
             scoreDisp.innerText = "Heim: " + teamScores["Heim"] + " | Gast: " + teamScores["Gast"];
             scoreDisp.style.setProperty('font-size', 'clamp(28px, 6vh, 52px)', 'important');
@@ -2722,6 +2764,28 @@ function renderSpielbericht() {
   var container = document.getElementById('spielplanContainer');
   if (!container) return;
   container.innerHTML = "";
+
+    try {
+        var berichtNamen = JSON.parse(localStorage.getItem('mkk_activePlayerNames') || '{}');
+        if (berichtNamen && Object.keys(berichtNamen).length > 0) {
+            activePlayerNames = Object.assign({}, berichtNamen, activePlayerNames || {});
+            window.activePlayerNames = activePlayerNames;
+        }
+    } catch (e) {}
+
+    var heimGezaehlt = 0;
+    var gastGezaehlt = 0;
+    if (typeof ligaSpiele !== 'undefined' && Array.isArray(ligaSpiele)) {
+        ligaSpiele.forEach(function(s) {
+            var e = (s.ergebnis || '').trim();
+            if (e === '1 : 0' || e === '1:0') heimGezaehlt++;
+            if (e === '0 : 1' || e === '0:1') gastGezaehlt++;
+        });
+    }
+    heimGesamtPunkte = heimGezaehlt;
+    gastGesamtPunkte = gastGezaehlt;
+
+
 
   var kHeim = localStorage.getItem('mkk_kapitaenHeim') || window.kapitaenHeim || "Nicht angegeben";
   var kGast = localStorage.getItem('mkk_kapitaenGast') || window.kapitaenGast || "Nicht angegeben";
@@ -2782,11 +2846,11 @@ function renderSpielbericht() {
       ausmacherHtml = `<div style="font-size: 11px; color: #fff; margin-top: 3px; font-weight: bold; text-decoration: underline;">[X] AUSGEMACHT: ${spiel.ausmacher.toUpperCase()}</div>`;
     }
     
-    var erg = spiel.ergebnis || '-';
-    
-    // 🎯 HIER DIE ORIGINALZEILE ANPASSEN (ausmacherHtml wird nach gSpieler eingefügt):
-    container.innerHTML += '<div class="match-row ' + status + '"><div class="m-id">' + spiel.id + '</div><div class="m-modus">' + spiel.modus + '</div><div class="m-vs">' + hSpieler + ' vs. ' + gSpieler + ausmacherHtml + '</div><div class="m-score">' + erg + '</div></div>';
-  }); // <-- Das ist das Ende der ligaSpiele.forEach Schleife
+        var erg = spiel.ergebnis || '-';
+
+        container.innerHTML += '<div class="match-row ' + status + '" onclick="oeffneSpielAusBericht(' + idx + ')" title="Antippen, um dieses Spiel zu starten oder zu wiederholen" style="cursor: pointer;"><div class="m-id">' + spiel.id + '</div><div class="m-modus">' + spiel.modus + '</div><div class="m-vs">' + hSpieler + ' vs. ' + gSpieler + ausmacherHtml + '</div><div class="m-score">' + erg + '</div></div>';
+        }); // <-- Das ist das Ende der ligaSpiele.forEach Schleife
+
 
   
   if (document.getElementById('totalLeagueScore')) {
@@ -2809,55 +2873,54 @@ function updateRangliste() {
   const aktuelleNamen = {};
   const slots = ['H1','H2','H3','H4','HE1','HE2','HE3','HE4','G1','G2','G3','G4','GE1','GE2','GE3','GE4'];
   
+   var mkkGespeicherteNamen = {};
+  try {
+    mkkGespeicherteNamen = JSON.parse(localStorage.getItem('mkk_activePlayerNames') || '{}');
+  } catch (e) {
+    mkkGespeicherteNamen = {};
+  }
+
   slots.forEach(k => {
-    let liveName = document.getElementById(`input_${k}`)?.value?.trim();
-    if (liveName && liveName !== "") {
+    var gespeichert = (window.activePlayerNames && window.activePlayerNames[k]) || mkkGespeicherteNamen[k];
+    var feld = document.getElementById('input_' + k);
+    var liveName = feld && feld.value ? feld.value.trim() : '';
+    if (gespeichert && gespeichert !== "") {
+      aktuelleNamen[k] = gespeichert;
+    } else if (liveName && liveName !== "") {
       aktuelleNamen[k] = liveName;
     } else {
-      aktuelleNamen[k] = window.activePlayerNames?.[k] || k;
+      aktuelleNamen[k] = k;
+    }
+  });
+
+  if (!window.spielerPositionen) window.spielerPositionen = {};
+  slots.forEach(k => {
+    if (aktuelleNamen[k]) {
+      window.spielerPositionen[aktuelleNamen[k]] = k;
     }
   });
 
 
-    if (!window.spielerPositionen) window.spielerPositionen = {};
-    slots.forEach(k => {
-        if (aktuelleNamen[k] && aktuelleNamen[k] !== k) {
-            window.spielerPositionen[aktuelleNamen[k]] = k;
-        }
-    });
 
 
 
-  // 🎯 LIVE-BERECHNUNG DER ABSOLVIERTEN SPIELE AUS DEM SPIELBERICHT
-  // Wir zählen für jeden Spielernamen, wie oft er in den beendeten Partien aufgestellt war
   const tatsaechlicheSpieleZaehler = {};
-  
-  if (typeof ligaSpiele !== 'undefined' && typeof currentMatchIndex !== 'undefined') {
-    // Hilfsfunktion, um Namen für ein bestimmtes Spiel sauber aufzulösen
-    function getNameFuerHistorie(kuersel, spielId) {
-      let basisName = aktuelleNamen[kuersel] || window.activePlayerNames?.[kuersel] || kuersel;
-      if (window.mkk_wechselHistorie) {
-        window.mkk_wechselHistorie.forEach(function(w) {
-          if (spielId >= w.abSpiel && w.rausKuersel === kuersel) {
-            basisName = w.nameRein;
-          }
-        });
-      }
-      return basisName;
-    }
+  if (typeof ligaSpiele !== 'undefined' && Array.isArray(ligaSpiele)) {
+    ligaSpiele.forEach(spiel => {
+      const e = (spiel.ergebnis || '').trim();
+      const beendet = (e === '1 : 0' || e === '1:0' || e === '0 : 1' || e === '0:1');
+      if (!beendet || !Array.isArray(spiel.reihenfolge)) return;
 
-    // Wir laufen nur durch alle BEREITS BEENDETEN Spiele (Indices vor dem aktuellen Spiel)
-    for (let i = 0; i < currentMatchIndex; i++) {
-      let spiel = ligaSpiele[i];
-      if (spiel && spiel.reihenfolge) {
-        spiel.reihenfolge.forEach(function(kuersel) {
-          let spielerName = getNameFuerHistorie(kuersel, spiel.id);
-          if (spielerName && spielerName.trim() !== "" && spielerName !== kuersel && spielerName !== "-") {
-            tatsaechlicheSpieleZaehler[spielerName] = (tatsaechlicheSpieleZaehler[spielerName] || 0) + 1;
-          }
-        });
-      }
-    }
+      spiel.reihenfolge.forEach(kuerzel => {
+        tatsaechlicheSpieleZaehler[kuerzel] = (tatsaechlicheSpieleZaehler[kuerzel] || 0) + 1;
+        const aufgelName = (typeof getAktuellenSpielerName === 'function')
+          ? getAktuellenSpielerName(kuerzel, spiel.id)
+          : (aktuelleNamen[kuerzel] || kuerzel);
+        if (aufgelName && aufgelName !== kuerzel) {
+          tatsaechlicheSpieleZaehler[aufgelName] = (tatsaechlicheSpieleZaehler[aufgelName] || 0) + 1;
+        }
+      });
+    });
   }
 
   let gemappteSpieler = [];
@@ -2870,9 +2933,10 @@ function updateRangliste() {
       let stats = window.spielerStats[name] || { h180: 0, h150: 0, hf100: 0, assists: 0, siege: 0 };
       
       // Zieht die Anzahl direkt aus dem gerade berechneten Live-Zähler
-      let spieleAnzahl = tatsaechlicheSpieleZaehler[name] || 0;
+      let spieleAnzahl = Math.max(tatsaechlicheSpieleZaehler[name] || 0, tatsaechlicheSpieleZaehler[k] || 0);
 
       gemappteSpieler.push({
+
         key: k,
         name: name,
         spiele: spieleAnzahl,
@@ -2887,34 +2951,42 @@ function updateRangliste() {
     }
   });
 
-    // 2. Ausgewechselte/historische Spieler hinzufügen
-    let gespeichertePos = {};
+  try {
+    localStorage.setItem('mkk_spielerPositionen', JSON.stringify(window.spielerPositionen || {}));
+  } catch (e) {}
+
+  // 2. Ausgewechselte/historische Spieler hinzufügen
+  let gespeichertePos = {};
+
     try { gespeichertePos = JSON.parse(localStorage.getItem('mkk_spielerPositionen') || '{}'); } catch(e) {}
     let gespeicherteNamen = {};
     try { gespeicherteNamen = JSON.parse(localStorage.getItem('mkk_activePlayerNames') || '{}'); } catch(e) {}
 
-    Object.keys(window.spielerStats).forEach(name => {
-        if (name && name.trim() !== "" && !bereitsErfassteNamen.has(name)) {
-            let stats = window.spielerStats[name] || { h180: 0, h150: 0, hf100: 0, assists: 0, siege: 0 };
+  Object.keys(window.spielerStats).forEach(name => {
+    if (name && name.trim() !== "" && !bereitsErfassteNamen.has(name)) {
+      let stats = window.spielerStats[name] || { h180: 0, h150: 0, hf100: 0, assists: 0, siege: 0 };
 
-            let gefundenerSlot = Object.keys(gespeicherteNamen).find(slot => gespeicherteNamen[slot] === name)
-                || (window.activePlayerNames && Object.keys(window.activePlayerNames).find(slot => window.activePlayerNames[slot] === name));
-            let historischerKey = gefundenerSlot || gespeichertePos[name] || (window.spielerPositionen && window.spielerPositionen[name]) || "H_Historisch";
-            let spieleAnzahl = tatsaechlicheSpieleZaehler[name] || 0;
+      let gefundenerSlot = Object.keys(gespeicherteNamen).find(slot => gespeicherteNamen[slot] === name)
+        || (window.activePlayerNames && Object.keys(window.activePlayerNames).find(slot => window.activePlayerNames[slot] === name));
+      let fallbackSeite = /^(G\d|GE\d|Gast|Ersatz G)/i.test(name.trim()) ? "G_Historisch" : "H_Historisch";
+      let historischerKey = gefundenerSlot || gespeichertePos[name] || (window.spielerPositionen && window.spielerPositionen[name]) || fallbackSeite;
+      let spieleAnzahl = Math.max(tatsaechlicheSpieleZaehler[name] || 0, tatsaechlicheSpieleZaehler[historischerKey] || 0);
 
-            gemappteSpieler.push({
-                key: historischerKey,
-                name: name,
-                spiele: spieleAnzahl,
-                siege: stats.siege || 0,
-                assists: stats.assists || 0,
-                punkte: (stats.siege * 2) + (stats.assists * 1),
-                h150: stats.h150 || 0,
-                h180: stats.h180 || 0,
-                hf100: stats.hf100 || 0
-            });
-        }
-    });
+      gemappteSpieler.push({
+        key: historischerKey,
+        name: name,
+        spiele: spieleAnzahl,
+        siege: stats.siege || 0,
+        assists: stats.assists || 0,
+        punkte: (stats.siege * 2) + (stats.assists * 1),
+        h150: stats.h150 || 0,
+        h180: stats.h180 || 0,
+        hf100: stats.hf100 || 0
+      });
+      bereitsErfassteNamen.add(name);
+    }
+  });
+
 
   // 3. Strikte Trennung nach technischem Kürzel
   let heimSpieler = gemappteSpieler.filter(sp => sp.key.startsWith("H")).sort((a, b) => b.punkte - a.punkte);
@@ -3393,9 +3465,10 @@ function executeSubstitution(team) {
     alert("Wechsel erfolgreich!\n\n" + nameRaus + " geht raus.\n" + nameRein + " kommt ab Spiel " + spielNummer + " zum Einsatz.");
 }
 
- function skipMatch() { if (currentMatchIndex < ligaSpiele.length) { ligaSpiele[currentMatchIndex].ergebnis = "Skipped"; currentMatchIndex++; ladeAktuellesMatch(); } }
+    function skipMatch() { if (currentMatchIndex < ligaSpiele.length) { ligaSpiele[currentMatchIndex].ergebnis = "Offen"; currentMatchIndex++; ladeAktuellesMatch(); } }
 
-function manuellerSpielerWechsel() {
+    function manuellerSpielerWechsel() {
+
     if (typeof ligaSpiele === 'undefined' || !ligaSpiele[currentMatchIndex]) return;
     let spiel = ligaSpiele[currentMatchIndex];
 
@@ -3683,15 +3756,17 @@ function spieleLogikAusfuehren(hardwareKey) {
     window.mkk_spieler_schubladen[aktuellesWerferKuerzel] = [];
   }
 
-  if (hit && window.mkk_spieler_schubladen[aktuellesWerferKuerzel].length < 3) {
-    let mkk_wert_kurz = hit.v;
-    if (hit.t === "Double") mkk_wert_kurz = "D" + hit.v;
-    if (hit.t === "Triple") mkk_wert_kurz = "T" + hit.v;
-    if (hit.t === "Fehlwurf" || hit.v === 0) mkk_wert_kurz = "0";
-    if (hit.v === 25 && hit.t === "Double Bull") mkk_wert_kurz = "BULL";
-    
-    // Schiebt den Wurf exakt in die Schublade des aktuellen Spielers
-    window.mkk_spieler_schubladen[aktuellesWerferKuerzel].push(mkk_wert_kurz);
+        if (hit && window.mkk_spieler_schubladen[aktuellesWerferKuerzel].length < 3) {
+            let mkk_wert_kurz = hit.v;
+            if (hit.t === "Double") mkk_wert_kurz = "D" + hit.v;
+            if (hit.t === "Triple") mkk_wert_kurz = "T" + hit.v;
+            if (hit.t === "Fehlwurf" || hit.v === 0) mkk_wert_kurz = "0";
+            if (hit.v === 25 && hit.t === "Single Bull" && typeof aktuellesMatch !== "undefined" && aktuellesMatch.type === "501" && window.selectedBullMode === "50/50") mkk_wert_kurz = "50";
+            if (hit.v === 25 && hit.t === "Double Bull") mkk_wert_kurz = "BULL";
+
+            // Schiebt den Wurf exakt in die Schublade des aktuellen Spielers
+            window.mkk_spieler_schubladen[aktuellesWerferKuerzel].push(mkk_wert_kurz);
+
     
     // Live-Anzeige unten rechts aktualisieren
     let leisteRechts = document.getElementById('wurfAnzeigeRechts');
@@ -4127,9 +4202,18 @@ async function triggerGranboardWinLed() {
 // Leere Dummy-Funktion beibehalten, damit bestehende Aufrufe keinen Fehler werfen
 async function confirmDartAndResetLed() {}
 
+function checkSegmentType(hit, typeNeeded) {
+    const istFatBull = (window.selectedBullMode === "50/50");
+    const istGueltigesBull = (hit.t === "Double Bull") || (istFatBull && hit.t === "Single Bull");
 
- function checkSegmentType(hit, typeNeeded) { if (typeNeeded === "Open") return true; if (typeNeeded === "Double") return hit.t === "Double" || hit.t === "Double Bull"; if (typeNeeded === "Master") return hit.t === "Triple" || hit.t === "Double" || hit.t === "Double Bull"; return true; }
- if(connectBtn) {
+    if (typeNeeded === "Open") return true;
+    if (typeNeeded === "Double") return hit.t === "Double" || istGueltigesBull;
+    if (typeNeeded === "Master") return hit.t === "Triple" || hit.t === "Double" || istGueltigesBull;
+    return true;
+}
+
+if(connectBtn) {
+
    connectBtn.addEventListener('click', async () => {
      const statusDiv = document.getElementById('status');
      try {
@@ -4206,6 +4290,17 @@ if (statusDiv) { statusDiv.textContent = "Status: Verbunden 🟢"; statusDiv.sty
 // Lädt den Zustand nach einem Refresh (F5) wieder
 function ladeSpielstand() {
 
+
+try {
+    var geladeneNamen = JSON.parse(localStorage.getItem('mkk_activePlayerNames') || '{}');
+    if (geladeneNamen && Object.keys(geladeneNamen).length > 0) {
+        activePlayerNames = Object.assign({}, activePlayerNames || {}, geladeneNamen);
+        window.activePlayerNames = activePlayerNames;
+    }
+} catch (e) {}
+
+
+
     // Sound-Dateinamen restaurieren
     if (document.getElementById('sound_Single_Input')) document.getElementById('sound_Single_Input').value = localStorage.getItem('mkk_sound_single') || 'single.wav';
     if (document.getElementById('sound_Double_Input')) document.getElementById('sound_Double_Input').value = localStorage.getItem('mkk_sound_double') || 'double.wav';
@@ -4243,17 +4338,29 @@ function ladeSpielstand() {
     if (document.getElementById('input_GastKapitaen')) document.getElementById('input_GastKapitaen').value = window.kapitaenGast;
     
     // 2. Positionsregister rekonstruieren
-    if (!window.spielerPositionen) window.spielerPositionen = {};
-    if (typeof spielerPunkte === 'undefined' || spielerPunkte === null) spielerPunkte = {};
-    
-    Object.keys(activePlayerNames).forEach(k => {
-      let name = activePlayerNames[k];
-      window.spielerPositionen[name] = k;
-      if (spielerPunkte[name] === undefined) {
-        let stats = window.spielerStats[name] || { siege: 0, assists: 0 };
-        spielerPunkte[name] = (stats.siege * 2) + (stats.assists * 1);
-      }
-    });
+        if (!window.spielerPositionen) window.spielerPositionen = {};
+        if (typeof spielerPunkte === 'undefined' || spielerPunkte === null) spielerPunkte = {};
+
+        Object.keys(activePlayerNames).forEach(k => {
+            let name = activePlayerNames[k];
+            window.spielerPositionen[name] = k;
+            if (spielerPunkte[name] === undefined) {
+                let stats = window.spielerStats[name] || { siege: 0, assists: 0 };
+                spielerPunkte[name] = (stats.siege * 2) + (stats.assists * 1);
+            }
+        });
+
+        // Stellt nach F5 sicher, dass G1/G2/... und Gast-Namen immer auf der Gast-Seite bleiben
+        Object.keys(window.spielerStats || {}).forEach(name => {
+            if (!window.spielerPositionen[name]) {
+                if (/^(G\d|GE\d|Gast|Ersatz G)/i.test(name.trim())) {
+                    window.spielerPositionen[name] = 'G1';
+                } else if (/^(H\d|HE\d|Heim|Ersatz H)/i.test(name.trim())) {
+                    window.spielerPositionen[name] = 'H1';
+                }
+            }
+        });
+
     
     if (document.getElementById('subLog') && localStorage.getItem('mkk_subLogHTML')) {
       document.getElementById('subLog').innerHTML = localStorage.getItem('mkk_subLogHTML');
@@ -4471,12 +4578,14 @@ window.matchFirstThrowTime = null;
 
 
 
-    if (window.mkk_is_loading !== true) {
-        activePlayerIdx = 0;
-        dartCount = 0;
-        livePlayerScores = {};
-        teamScores = { "Heim": 0, "Gast": 0 };
-    }
+        if (window.mkk_is_loading !== true) {
+            activePlayerIdx = 0;
+            dartCount = 0;
+            livePlayerScores = {};
+            teamScores = { "Heim": 0, "Gast": 0 };
+            window.mkk_spieler_schubladen = {};
+        }
+
 
  
   const cricketDisp = document.getElementById('cricketDisplay');
@@ -4628,8 +4737,9 @@ function druckeSpielberichtPDF() {
             var einsaetze = 0;
             for (var idx = 0; idx < ligaSpiele.length; idx++) {
                 var spiel = ligaSpiele[idx];
-                var spielGespielt = (spiel.ergebnis && spiel.ergebnis !== '-' && spiel.ergebnis !== 'Skipped') || (spiel.punkteHeim > 0 || spiel.punkteGast > 0);
+                var spielGespielt = (spiel.ergebnis && spiel.ergebnis !== '-' && spiel.ergebnis !== 'Skipped' && spiel.ergebnis !== 'Offen') || (spiel.punkteHeim > 0 || spiel.punkteGast > 0);
                 if (!spielGespielt || !spiel.reihenfolge) continue;
+
 
                 var istImMatch = spiel.reihenfolge.includes(kuersel);
                 if (window.mkk_wechselHistorie && window.mkk_wechselHistorie.length > 0) {
@@ -4676,10 +4786,11 @@ function druckeSpielberichtPDF() {
             '<th class="text-center" style="width:12%;">Ergebnis</th>' +
             '</tr></thead><tbody>';
 
-        if (typeof ligaSpiele !== 'undefined' && ligaSpiele.length > 0) {
-            ligaSpiele.forEach(function(spiel) {
-                var spielGespielt = (spiel.ergebnis && spiel.ergebnis !== '-' && spiel.ergebnis !== 'Skipped');
-                var istDoppel = (spiel.reihenfolge && spiel.reihenfolge.length === 4);
+            if (typeof ligaSpiele !== 'undefined' && ligaSpiele.length > 0) {
+                ligaSpiele.forEach(function(spiel) {
+                    var spielGespielt = (spiel.ergebnis && spiel.ergebnis !== '-' && spiel.ergebnis !== 'Skipped' && spiel.ergebnis !== 'Offen');
+                    var istDoppel = (spiel.reihenfolge && spiel.reihenfolge.length === 4);
+
                 var begegnungText = "";
                 var siegerText = "";
                 var modusText = spiel.modus || (istDoppel ? "501 MO/Doppel" : "501 MO");
@@ -4723,9 +4834,10 @@ function druckeSpielberichtPDF() {
                     begegnungText += "<br><small><b>[X] Ausgemacht: " + spiel.ausmacher + "</b></small>";
                 }
 
-                var ergebnisTextZeile = spielGespielt ? spiel.ergebnis : (spiel.ergebnis === 'Skipped' ? 'Überspr.' : '');
+                    var ergebnisTextZeile = spielGespielt ? spiel.ergebnis : ((spiel.ergebnis === 'Skipped' || spiel.ergebnis === 'Offen') ? 'Offen' : '');
 
-                html += '<tr>' +
+                    html += '<tr>' +
+
                     '<td class="text-center">' + spiel.id + '</td>' +
                     '<td>' + modusText + '</td>' +
                     '<td>' + begegnungText + '</td>' +
@@ -5606,8 +5718,81 @@ function zeigeLustigesHighScorePopup(punkte) {
         aktualisiereUnterschriftVorschau('Gast');
     });
 
+
+
+
+
+
+
+
+    function oeffneSpielAusBericht(idx) {
+        if (typeof ligaSpiele === 'undefined' || !ligaSpiele[idx]) return;
+        const spiel = ligaSpiele[idx];
+        const erg = (spiel.ergebnis || '').trim();
+        const istUebersprungen = (erg === 'Offen' || erg === 'Skipped');
+        const istGewertet = (erg === '1 : 0' || erg === '1:0' || erg === '0 : 1' || erg === '0:1');
+
+        const hinweis = istUebersprungen
+            ? `Offenes Spiel ${spiel.id} (${spiel.modus}) jetzt nachholen?`
+            : (istGewertet
+
+                ? `Spiel ${spiel.id} (${spiel.modus}) wirklich wiederholen?\nNur die Wertung dieses Spiels wird zurückgesetzt; alle anderen Spiele bleiben unverändert.`
+                : `Zu Spiel ${spiel.id} (${spiel.modus}) springen und starten?`);
+
+        if (!confirm(hinweis)) return;
+
+        // Nur falls dieses einzelne Spiel schon gewertet war: dessen Wertung sauber abziehen
+        if (istGewertet) {
+            if (erg === '1 : 0' || erg === '1:0') {
+                heimGesamtPunkte = Math.max(0, heimGesamtPunkte - 1);
+            } else {
+                gastGesamtPunkte = Math.max(0, gastGesamtPunkte - 1);
+            }
+
+            if (spiel.ausmacher && window.spielerStats && window.spielerStats[spiel.ausmacher]) {
+                window.spielerStats[spiel.ausmacher].siege = Math.max(0, (window.spielerStats[spiel.ausmacher].siege || 0) - 1);
+            }
+
+            if (spiel.reihenfolge && spiel.reihenfolge.length === 4 && spiel.ausmacher) {
+                const gewinnerKuerzel = spiel.reihenfolge.find(k => {
+                    const name = (typeof getAktuellenSpielerName === 'function')
+                        ? getAktuellenSpielerName(k, spiel.id)
+                        : (activePlayerNames[k] || k);
+                    return name === spiel.ausmacher;
+                });
+                if (gewinnerKuerzel) {
+                    const partnerKuerzel = spiel.reihenfolge.find(k => k !== gewinnerKuerzel && k.startsWith(gewinnerKuerzel.charAt(0)));
+                    if (partnerKuerzel) {
+                        const partnerName = (typeof getAktuellenSpielerName === 'function')
+                            ? getAktuellenSpielerName(partnerKuerzel, spiel.id)
+                            : (activePlayerNames[partnerKuerzel] || partnerKuerzel);
+                        if (window.spielerStats && window.spielerStats[partnerName]) {
+                            window.spielerStats[partnerName].assists = Math.max(0, (window.spielerStats[partnerName].assists || 0) - 1);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Nur dieses eine Spiel zurück auf offen setzen
+        delete spiel.ergebnis;
+        delete spiel.ausmacher;
+
+        window.mkk_is_loading = false;
+        window.isPullingDarts = false;
+        window.currentTurnDarts = [];
+        currentMatchIndex = idx;
+
+        ladeAktuellesMatch();
+        if (typeof updateRangliste === 'function') updateRangliste();
+        if (typeof renderSpielbericht === 'function') renderSpielbericht();
+        if (typeof speichereSpielstand === 'function') speichereSpielstand();
+        if (typeof switchTab === 'function') switchTab('game');
+    }
+
     // ... hier endet dein bisheriger Code ...
     </script>
+
 
 
 
