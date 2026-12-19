@@ -1289,6 +1289,10 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
                 style="background: linear-gradient(180deg, #444, #222); color: #fff; border-top: 1px solid #666; padding: 8px 12px; font-size: 12px;">
                 ⛶ Vollbild
             </button>
+
+            <span id="appVersionBadge" style="font-size: 11px; color: #888; padding: 4px 6px; white-space: nowrap;">v?</span>
+
+
         </div>
 
         <!-- SCHWEBENDES SOUND-MIXER FENSTER -->
@@ -5789,6 +5793,31 @@ function zeigeLustigesHighScorePopup(punkte) {
         if (typeof speichereSpielstand === 'function') speichereSpielstand();
         if (typeof switchTab === 'function') switchTab('game');
     }
+
+
+
+    (function ladeAppVersion() {
+        var badge = document.getElementById('appVersionBadge');
+        if (!badge) return;
+        fetch('./sw.js', { cache: 'no-store' })
+            .then(function(r) { return r.text(); })
+            .then(function(txt) {
+                var m = txt.match(/CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
+                if (m && m[1]) {
+                    var kurz = m[1].match(/(v\d+.*)$/i);
+                    badge.innerText = kurz ? kurz[1] : m[1];
+                    badge.title = 'Geladener Cache: ' + m[1];
+                }
+            })
+            .catch(function() {
+                badge.innerText = 'lokal';
+            });
+    })();
+
+
+
+
+
 
     // ... hier endet dein bisheriger Code ...
     </script>
