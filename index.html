@@ -1015,8 +1015,44 @@ details.setup-accordion summary::-webkit-details-marker { display: none; }
 
 
 
+/* Im laufenden Spiel beide oberen Leisten ausblenden, solange nicht per ☰ eingeblendet */
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) .top-row,
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) .tabs,
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) .tab-bar,
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) .nav-tabs,
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) #mainTabs {
+    display: none !important;
+}
 
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) #tabContentGame.active {
+    height: 100dvh !important;
+}
+
+#mkkLeistenToggleBtn {
+    display: none;
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 9990;
+    background: rgba(20, 20, 20, 0.78);
+    color: #00ea92;
+    border: 1px solid rgba(0, 234, 146, 0.45);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+}
+
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) #mkkLeistenToggleBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 </style>
+
+
 </head>
 
 
@@ -5808,19 +5844,348 @@ function zeigeLustigesHighScorePopup(punkte) {
                     badge.title = 'Geladener Cache: ' + m[1];
                 }
             })
-            .catch(function() {
+             .catch(function() {
                 badge.innerText = 'lokal';
             });
+    })();
+
+    (function initWerferErinnerung() {
+        var WARTEZEIT_MS = 15000; // 15 Sekunden ohne Aktion -> Erinnerung starten
+        var COUNTDOWN_SEK = 5;    // 5, 4, 3, 2, 1
+
+        var warteTimer = null;
+        var countdownInterval = null;
+        var letzterZustand = '';
+
+        function bauePopup() {
+            var ov = document.getElementById('werferErinnerungOverlay');
+            if (ov) return ov;
+            ov = document.createElement('div');
+            ov.id = 'werferErinnerungOverlay';
+            ov.style.cssText = 'display:none; position:fixed; inset:0; z-index:99990; background:rgba(0,0,0,0.95); flex-direction:column; align-items:center; justify-content:space-between; padding:3vh 2vw; box-sizing:border-box; text-align:center;';
+            ov.innerHTML =
+                '<div id="werferErinnTeam" style="width:100%; font-size:clamp(26px,4.8vw,54px); font-weight:900; letter-spacing:2px; text-transform:uppercase; line-height:1.1;"></div>' +
+                '<svg id="werferErinnNameSvg" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet" style="width:96vw; height:48vh; display:block;">' +
+                    '<text id="werferErinnName" x="500" y="110" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="180"></text>' +
+                '</svg>' +
+                '<div id="werferErinnZahl" style="width:100%; font-size:clamp(72px,16vh,160px); font-weight:900; color:#00ea92; line-height:1;">5</div>';
+            ov.addEventListener('click', schliessePopupUndStarteNeu);
+            document.body.appendChild(ov);
+            return ov;
+        }
+
+        function passeNamenAnBreiteAn(text) {
+            var svg = document.getElementById('werferErinnNameSvg');
+            var textEl = document.getElementById('werferErinnName');
+            if (!svg || !textEl) return;
+            textEl.textContent = text;
+            textEl.setAttribute('font-size', '180');
+            svg.setAttribute('viewBox', '0 0 1000 220');
+            try {
+                var box = textEl.getBBox();
+                if (box && box.width > 0 && box.height > 0) {
+                    var padX = Math.max(12, box.width * 0.03);
+                    var padY = Math.max(10, box.height * 0.08);
+                    svg.setAttribute(
+                        'viewBox',
+                        (box.x - padX) + ' ' + (box.y - padY) + ' ' + (box.width + padX * 2) + ' ' + (box.height + padY * 2)
+                    );
+                }
+
+
+
+
+            } catch (e) {}
+        }
+
+        function ermittleTeamUndName() {
+            var turnEl = document.getElementById('playerTurn');
+            var roherText = turnEl ? turnEl.innerText.trim() : '';
+            var sauberName = roherText
+                .replace(/\([^)]*\)/g, ' ')
+                .replace(/\[[^\]]*\]/g, ' ')
+                .replace(/^\s*(?:HE|GE|H|G)\s*[1-4]\s*[:\-–—.]?\s*/i, '')
+                .replace(/^\s*[1-4]\s*[:\-–—.]\s*/, '')
+                .replace(/^\s*[1-4]\s+(?=\S)/, '')
+                .replace(/\s*[:\-–—]\s*(?:HE|GE|H|G)\s*[1-4]\s*$/i, '')
+                .replace(/\s+/g, ' ')
+                .trim() || roherText || 'Spieler';
+
+            var istGast = false;
+            var aktKuerzel = '';
+            if (typeof ligaSpiele !== 'undefined' && typeof currentMatchIndex !== 'undefined' && ligaSpiele[currentMatchIndex]) {
+                var reihe = ligaSpiele[currentMatchIndex].reihenfolge || [];
+                if (typeof activePlayerIdx !== 'undefined' && reihe[activePlayerIdx]) {
+                    aktKuerzel = reihe[activePlayerIdx];
+                    istGast = aktKuerzel.charAt(0).toUpperCase() === 'G';
+                }
+            }
+
+            var teamName = istGast
+                ? (localStorage.getItem('mkk_teamNameGast') || window.teamNameGast || 'Gastteam')
+                : (localStorage.getItem('mkk_teamNameHeim') || window.teamNameHeim || 'Heimteam');
+
+            return {
+                teamName: teamName,
+                spielerName: sauberName,
+                farbe: istGast ? '#ff0055' : '#00d2ff'
+            };
+        }
+
+        function spielTabAktiv() {
+
+            var tab = document.getElementById('tabContentGame');
+            return !!(tab && tab.classList.contains('active'));
+        }
+
+        function anderesPopupOffen() {
+            var ids = ['signatureModal', 'dart150Overlay'];
+            for (var i = 0; i < ids.length; i++) {
+                var el = document.getElementById(ids[i]);
+                if (el && el.style.display && el.style.display !== 'none') return true;
+            }
+            return false;
+        }
+
+        function stoppePopup() {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+            var ov = document.getElementById('werferErinnerungOverlay');
+            if (ov) ov.style.display = 'none';
+        }
+
+        function starteErinnerung() {
+            if (!spielTabAktiv() || anderesPopupOffen()) {
+                planeNaechsteErinnerung();
+                return;
+            }
+            var info = ermittleTeamUndName();
+            var ov = bauePopup();
+            var teamEl = document.getElementById('werferErinnTeam');
+            var zahlEl = document.getElementById('werferErinnZahl');
+
+            if (teamEl) {
+                teamEl.innerText = info.teamName;
+                teamEl.style.color = info.farbe;
+            }
+
+            var rest = COUNTDOWN_SEK;
+            if (zahlEl) zahlEl.innerText = String(rest);
+            ov.style.display = 'flex';
+            passeNamenAnBreiteAn(info.spielerName);
+
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(function() {
+                rest--;
+                if (rest <= 0) {
+                    schliessePopupUndStarteNeu();
+                } else if (zahlEl) {
+                    zahlEl.innerText = String(rest);
+                }
+            }, 1000);
+        }
+
+        function planeNaechsteErinnerung() {
+            clearTimeout(warteTimer);
+            warteTimer = setTimeout(starteErinnerung, WARTEZEIT_MS);
+        }
+
+        function schliessePopupUndStarteNeu() {
+            stoppePopup();
+            planeNaechsteErinnerung();
+        }
+
+        setInterval(function() {
+            var turnText = (document.getElementById('playerTurn') || {}).innerText || '';
+            var wurfText = (document.getElementById('wurfAnzeigeRechts') || {}).innerText || '';
+            var zustand = turnText + '||' + wurfText;
+            if (zustand !== letzterZustand) {
+                letzterZustand = zustand;
+                schliessePopupUndStarteNeu();
+            }
+        }, 300);
+
+        planeNaechsteErinnerung();
+    })();
+
+    (function initAutoLeisten() {
+        var AUTO_HIDE_MS = 5000; // 5 Sekunden sichtbar nach Tipp auf ☰
+        var hideTimer = null;
+
+        function findeTabLeiste() {
+            var elemente = document.querySelectorAll('button, div, a');
+            for (var i = 0; i < elemente.length; i++) {
+                var el = elemente[i];
+                if (el.children.length > 0) continue;
+                var txt = (el.innerText || '').trim().toUpperCase();
+                if (txt === 'SETUP' && el.parentElement) {
+                    var zeile = el.parentElement;
+                    if ((zeile.innerText || '').toUpperCase().indexOf('SPIELBERICHT') !== -1) {
+                        return zeile;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function baueToggleButton() {
+
+            var btn = document.getElementById('mkkLeistenToggleBtn');
+            if (btn) return btn;
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'mkkLeistenToggleBtn';
+            btn.title = 'Menü & Statusleiste für 5 Sekunden einblenden';
+            btn.innerText = '☰';
+            btn.addEventListener('click', function() {
+                zeigeLeistenKurz();
+            });
+            document.body.appendChild(btn);
+            return btn;
+        }
+
+        function spielTabIstAktiv() {
+            var tab = document.getElementById('tabContentGame');
+            return !!(tab && tab.classList.contains('active'));
+        }
+
+
+
+
+
+        function zeigeLeistenKurz() {
+            document.body.classList.add('mkk-leisten-offen');
+            var tabLeiste = findeTabLeiste();
+            if (tabLeiste) {
+                tabLeiste.style.setProperty('display', 'flex', 'important');
+            }
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(function() {
+                if (spielTabIstAktiv()) {
+                    document.body.classList.remove('mkk-leisten-offen');
+                    var leiste = findeTabLeiste();
+                    if (leiste) {
+                        leiste.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            }, AUTO_HIDE_MS);
+        }
+
+        function pruefeTabZustand() {
+            baueToggleButton();
+            var tabLeiste = findeTabLeiste();
+            if (tabLeiste && !tabLeiste.dataset.mkkAutoMarkiert) {
+                tabLeiste.dataset.mkkAutoMarkiert = '1';
+                tabLeiste.classList.add('tabs');
+            }
+
+            if (spielTabIstAktiv()) {
+                document.body.classList.add('mkk-spiel-aktiv');
+                if (tabLeiste) {
+                    if (document.body.classList.contains('mkk-leisten-offen')) {
+                        tabLeiste.style.setProperty('display', 'flex', 'important');
+                    } else {
+                        tabLeiste.style.setProperty('display', 'none', 'important');
+                    }
+                }
+            } else {
+                clearTimeout(hideTimer);
+                document.body.classList.remove('mkk-spiel-aktiv');
+                document.body.classList.add('mkk-leisten-offen');
+                if (tabLeiste) {
+                    tabLeiste.style.setProperty('display', 'flex', 'important');
+                }
+            }
+        }
+
+        document.addEventListener('click', function(e) {
+
+
+            if (!document.body.classList.contains('mkk-leisten-offen')) return;
+            if (!spielTabIstAktiv()) return;
+            if (e.target.closest('.top-row, .tabs, #mkkLeistenToggleBtn')) {
+                clearTimeout(hideTimer);
+                hideTimer = setTimeout(function() {
+                    if (spielTabIstAktiv()) {
+                        document.body.classList.remove('mkk-leisten-offen');
+                    }
+                }, AUTO_HIDE_MS);
+            }
+        });
+
+        setInterval(pruefeTabZustand, 250);
+        pruefeTabZustand();
     })();
 
 
 
 
 
+ function oeffneSpielAusBericht(idx) {
+        if (typeof ligaSpiele === 'undefined' || !ligaSpiele[idx]) return;
+        const spiel = ligaSpiele[idx];
+        const erg = (spiel.ergebnis || '').trim();
+        const istUebersprungen = (erg === 'Offen' || erg === 'Skipped');
+        const istGewertet = (erg === '1 : 0' || erg === '1:0' || erg === '0 : 1' || erg === '0:1');
 
+        const hinweis = istUebersprungen
+            ? `Offenes Spiel ${spiel.id} (${spiel.modus}) jetzt nachholen?`
+            : (istGewertet
+                ? `Spiel ${spiel.id} (${spiel.modus}) wirklich wiederholen?\nNur die Wertung dieses Spiels wird zurückgesetzt; alle anderen Spiele bleiben unverändert.`
+                : `Zu Spiel ${spiel.id} (${spiel.modus}) springen und starten?`);
+
+        if (!confirm(hinweis)) return;
+
+        if (istGewertet) {
+            if (erg === '1 : 0' || erg === '1:0') {
+                heimGesamtPunkte = Math.max(0, heimGesamtPunkte - 1);
+            } else {
+                gastGesamtPunkte = Math.max(0, gastGesamtPunkte - 1);
+            }
+
+            if (spiel.ausmacher && window.spielerStats && window.spielerStats[spiel.ausmacher]) {
+                window.spielerStats[spiel.ausmacher].siege = Math.max(0, (window.spielerStats[spiel.ausmacher].siege || 0) - 1);
+            }
+
+            if (spiel.reihenfolge && spiel.reihenfolge.length === 4 && spiel.ausmacher) {
+                const gewinnerKuerzel = spiel.reihenfolge.find(k => {
+                    const name = (typeof getAktuellenSpielerName === 'function')
+                        ? getAktuellenSpielerName(k, spiel.id)
+                        : (activePlayerNames[k] || k);
+                    return name === spiel.ausmacher;
+                });
+                if (gewinnerKuerzel) {
+                    const partnerKuerzel = spiel.reihenfolge.find(k => k !== gewinnerKuerzel && k.startsWith(gewinnerKuerzel.charAt(0)));
+                    if (partnerKuerzel) {
+                        const partnerName = (typeof getAktuellenSpielerName === 'function')
+                            ? getAktuellenSpielerName(partnerKuerzel, spiel.id)
+                            : (activePlayerNames[partnerKuerzel] || partnerKuerzel);
+                        if (window.spielerStats && window.spielerStats[partnerName]) {
+                            window.spielerStats[partnerName].assists = Math.max(0, (window.spielerStats[partnerName].assists || 0) - 1);
+                        }
+                    }
+                }
+            }
+        }
+
+        delete spiel.ergebnis;
+        delete spiel.ausmacher;
+
+        window.mkk_is_loading = false;
+        window.isPullingDarts = false;
+        window.currentTurnDarts = [];
+        currentMatchIndex = idx;
+
+        ladeAktuellesMatch();
+        if (typeof updateRangliste === 'function') updateRangliste();
+        if (typeof renderSpielbericht === 'function') renderSpielbericht();
+        if (typeof speichereSpielstand === 'function') speichereSpielstand();
+        if (typeof switchTab === 'function') switchTab('game');
+    }
 
     // ... hier endet dein bisheriger Code ...
     </script>
+
 
 
 
