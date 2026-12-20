@@ -1050,6 +1050,12 @@ body.mkk-spiel-aktiv:not(.mkk-leisten-offen) #mkkLeistenToggleBtn {
     align-items: center;
     justify-content: center;
 }
+
+/* Untere 3 Action-Buttons im Spiel mit ausblenden und per ☰ für 5 Sekunden zeigen */
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) #tabContentGame .game-action-btn,
+body.mkk-spiel-aktiv:not(.mkk-leisten-offen) #tabContentGame div:has(> .game-action-btn) {
+    display: none !important;
+}
 </style>
 
 
